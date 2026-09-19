@@ -20,6 +20,7 @@ import 'providers/profile_provider.dart';
 import 'providers/sleep_provider.dart';
 import 'providers/achievement_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/coffee_provider.dart';
 import 'screens/main_shell.dart';
 
 void main() async {
@@ -59,6 +60,7 @@ void main() async {
     final sleepProvider = SleepProvider(storage);
     final workoutProvider = WorkoutProvider(storage);
     final achievementProvider = AchievementProvider(storage);
+    final coffeeProvider = CoffeeProvider(storage);
 
     // Cross-link providers for coordinated notification rescheduling
     sleepProvider.setWorkoutProvider(workoutProvider);
@@ -116,6 +118,7 @@ void main() async {
           ChangeNotifierProvider.value(value: sleepProvider),
           ChangeNotifierProvider.value(value: achievementProvider),
           ChangeNotifierProvider(create: (_) => AuthProvider(authService)),
+          ChangeNotifierProvider.value(value: coffeeProvider),
         ],
         child: const FitPrintApp(),
       ),

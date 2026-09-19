@@ -12,6 +12,7 @@ import '../models/body_metrics.dart';
 import '../models/workout_routine.dart';
 import '../models/user_profile.dart';
 import '../models/activity_log.dart';
+import '../models/coffee_log.dart';
 
 /// Service to export all Hive data as JSON and import it back.
 class DataExportService {
@@ -137,6 +138,28 @@ class DataExportService {
               'durationMinutes': a.durationMinutes,
               'perceivedEffort': a.perceivedEffort,
               'notes': a.notes,
+            },
+          )
+          .toList(),
+      'coffeeLogs': _storage.coffeeLogsBox.values
+          .map(
+            (c) => {
+              'id': c.id,
+              'date': c.date.toIso8601String(),
+              'brand': c.brand,
+              'origin': c.origin,
+              'roastLevel': c.roastLevel,
+              'flavourNotes': c.flavourNotes,
+              'rating': c.rating,
+              'acidity': c.acidity,
+              'body': c.body,
+              'balance': c.balance,
+              'flavour': c.flavour,
+              'priceInr': c.priceInr,
+              'weightGrams': c.weightGrams,
+              'storeName': c.storeName,
+              'purchaseUrl': c.purchaseUrl,
+              'notes': c.notes,
             },
           )
           .toList(),
@@ -349,6 +372,33 @@ class DataExportService {
         await _storage.activityLogsBox.put(al.id, al);
       }
       counts['activityLogs'] = activityLogsList.length;
+    }
+
+    // Coffee Logs
+    final coffeeLogsList = data['coffeeLogs'] as List?;
+    if (coffeeLogsList != null) {
+      for (final item in coffeeLogsList) {
+        final cl = CoffeeLog(
+          id: item['id'],
+          date: DateTime.parse(item['date']),
+          brand: item['brand'] ?? '',
+          origin: item['origin'],
+          roastLevel: item['roastLevel'] ?? 'Medium',
+          flavourNotes: List<String>.from(item['flavourNotes'] ?? []),
+          rating: item['rating'] ?? 3,
+          acidity: item['acidity'] ?? 3,
+          body: item['body'] ?? 3,
+          balance: item['balance'] ?? 3,
+          flavour: item['flavour'] ?? 3,
+          priceInr: (item['priceInr'] as num?)?.toDouble(),
+          weightGrams: item['weightGrams'] as int?,
+          storeName: item['storeName'],
+          purchaseUrl: item['purchaseUrl'],
+          notes: item['notes'],
+        );
+        await _storage.coffeeLogsBox.put(cl.id, cl);
+      }
+      counts['coffeeLogs'] = coffeeLogsList.length;
     }
 
     return counts;

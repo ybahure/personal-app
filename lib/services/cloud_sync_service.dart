@@ -205,6 +205,32 @@ class CloudSyncService {
     await userDoc.set({'achievements': achievements}, SetOptions(merge: true));
     counts['achievements'] = achievements.length;
 
+    // --- Coffee Logs ---
+    final coffeeLogs = _storage.coffeeLogsBox.values
+        .map(
+          (c) => {
+            'id': c.id,
+            'date': c.date.toIso8601String(),
+            'brand': c.brand,
+            'origin': c.origin,
+            'roastLevel': c.roastLevel,
+            'flavourNotes': c.flavourNotes,
+            'rating': c.rating,
+            'acidity': c.acidity,
+            'body': c.body,
+            'balance': c.balance,
+            'flavour': c.flavour,
+            'priceInr': c.priceInr,
+            'weightGrams': c.weightGrams,
+            'storeName': c.storeName,
+            'purchaseUrl': c.purchaseUrl,
+            'notes': c.notes,
+          },
+        )
+        .toList();
+    await userDoc.set({'coffeeLogs': coffeeLogs}, SetOptions(merge: true));
+    counts['coffeeLogs'] = coffeeLogs.length;
+
     // Store backup timestamp (remote + local auto-backup timer)
     await userDoc.set({
       'lastBackup': FieldValue.serverTimestamp(),
@@ -250,6 +276,7 @@ class CloudSyncService {
       'bodyMetrics': (data['bodyMetrics'] as List?)?.length ?? 0,
       'routines': (data['routines'] as List?)?.length ?? 0,
       'achievements': (data['achievements'] as List?)?.length ?? 0,
+      'coffeeLogs': (data['coffeeLogs'] as List?)?.length ?? 0,
     };
   }
 }

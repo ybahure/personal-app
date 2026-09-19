@@ -10,6 +10,7 @@ import '../models/workout_routine.dart';
 import '../models/sleep_log.dart';
 import '../models/achievement.dart';
 import '../models/activity_log.dart';
+import '../models/coffee_log.dart';
 
 class StorageService {
   static late StorageService instance;
@@ -26,6 +27,7 @@ class StorageService {
   static const String _sleepLogsBox = 'sleepLogs';
   static const String _achievementsBox = 'achievements';
   static const String _activityLogsBox = 'activityLogs';
+  static const String _coffeeLogsBox = 'coffeeLogs';
 
   late Box<Exercise> exercisesBox;
   late Box<DayLog> dayLogsBox;
@@ -39,6 +41,7 @@ class StorageService {
   late Box<SleepLog> sleepLogsBox;
   late Box<Achievement> achievementsBox;
   late Box<ActivityLog> activityLogsBox;
+  late Box<CoffeeLog> coffeeLogsBox;
 
   Future<void> init() async {
     await Hive.initFlutter();
@@ -58,6 +61,7 @@ class StorageService {
     Hive.registerAdapter(SleepLogAdapter());
     Hive.registerAdapter(AchievementAdapter());
     Hive.registerAdapter(ActivityLogAdapter());
+    Hive.registerAdapter(CoffeeLogAdapter());
 
     // Open boxes
     exercisesBox = await Hive.openBox<Exercise>(_exercisesBox);
@@ -72,6 +76,7 @@ class StorageService {
     sleepLogsBox = await Hive.openBox<SleepLog>(_sleepLogsBox);
     achievementsBox = await Hive.openBox<Achievement>(_achievementsBox);
     activityLogsBox = await Hive.openBox<ActivityLog>(_activityLogsBox);
+    coffeeLogsBox = await Hive.openBox<CoffeeLog>(_coffeeLogsBox);
   }
 
   // --- Exercises ---
@@ -231,5 +236,19 @@ class StorageService {
 
   Future<void> deleteActivityLog(String id) async {
     await activityLogsBox.delete(id);
+  }
+
+  // --- Coffee Logs ---
+  List<CoffeeLog> getAllCoffeeLogs() {
+    return coffeeLogsBox.values.toList()
+      ..sort((a, b) => b.date.compareTo(a.date)); // Newest first
+  }
+
+  Future<void> saveCoffeeLog(CoffeeLog log) async {
+    await coffeeLogsBox.put(log.id, log);
+  }
+
+  Future<void> deleteCoffeeLog(String id) async {
+    await coffeeLogsBox.delete(id);
   }
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/achievement_provider.dart';
+import '../../providers/coffee_provider.dart';
 import 'widgets/profile_setup.dart';
 import 'widgets/body_metrics_section.dart';
 import 'widgets/edit_profile_dialog.dart';
@@ -10,6 +11,7 @@ import 'widgets/add_metrics_dialog.dart';
 import 'widgets/plank_pushup_trends.dart';
 import 'profile_detail_screen.dart';
 import 'achievements_screen.dart';
+import '../coffee/coffee_log_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -173,6 +175,80 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ).animate().fadeIn(delay: 150.ms);
+                },
+              ),
+
+              // Coffee Log card
+              Consumer<CoffeeProvider>(
+                builder: (context, coffee, _) {
+                  return Card(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const CoffeeLogScreen(),
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF795548).withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                Icons.coffee_rounded,
+                                color: Color(0xFF795548),
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Coffee Log',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    coffee.totalCount == 0
+                                        ? 'Start logging your coffees'
+                                        : '${coffee.totalCount} coffee${coffee.totalCount == 1 ? '' : 's'} rated',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (coffee.totalCount > 0) ...[
+                              Text(
+                                '${coffee.avgRating.toStringAsFixed(1)} ★',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.amber[700],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            Icon(
+                              Icons.chevron_right,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ).animate().fadeIn(delay: 175.ms);
                 },
               ),
 
