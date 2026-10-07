@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../models/achievement.dart';
+import '../models/coffee_log.dart';
 import '../models/day_log.dart';
 import '../models/sleep_log.dart';
 import '../models/run_log.dart';
@@ -238,6 +239,27 @@ class AchievementProvider extends ChangeNotifier {
       description: 'Log 5 Hockey sessions',
       category: 'volume',
     ),
+    BadgeDefinition(
+      id: 'sport_tennis_5',
+      emoji: '🎾',
+      title: 'Ace Machine',
+      description: 'Log 5 Tennis/Racquetball sessions',
+      category: 'volume',
+    ),
+    BadgeDefinition(
+      id: 'sport_basketball_first',
+      emoji: '🏀',
+      title: 'First Bucket',
+      description: 'Log your first Basketball session',
+      category: 'volume',
+    ),
+    BadgeDefinition(
+      id: 'sport_basketball_5',
+      emoji: '⛹️',
+      title: 'Baller',
+      description: 'Log 5 Basketball sessions',
+      category: 'volume',
+    ),
 
     // Plank
     BadgeDefinition(
@@ -305,6 +327,78 @@ class AchievementProvider extends ChangeNotifier {
       description: '1,000 total pushups logged',
       category: 'volume',
     ),
+
+    // Coffee
+    BadgeDefinition(
+      id: 'coffee_first',
+      emoji: '☕',
+      title: 'First Brew',
+      description: 'Log your first coffee',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_10',
+      emoji: '☕',
+      title: 'Coffee Regular',
+      description: 'Log 10 coffees',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_25',
+      emoji: '🫘',
+      title: 'Bean Counter',
+      description: 'Log 25 coffees',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_50',
+      emoji: '🏆',
+      title: 'Coffee Connoisseur',
+      description: 'Log 50 coffees',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_brands_3',
+      emoji: '🏷️',
+      title: 'Brand Explorer',
+      description: 'Try coffees from 3 different roasters',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_brands_5',
+      emoji: '🌟',
+      title: 'Roaster Hopper',
+      description: 'Try coffees from 5 different roasters',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_origins_3',
+      emoji: '🌍',
+      title: 'World Taster',
+      description: 'Try coffees from 3 different origins',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_all_roasts',
+      emoji: '🎨',
+      title: 'Full Spectrum',
+      description: 'Log all 4 roast levels (Light, Medium, Medium-Dark, Dark)',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_five_star',
+      emoji: '⭐',
+      title: 'Perfect Cup',
+      description: 'Give a coffee a 5-star rating',
+      category: 'coffee',
+    ),
+    BadgeDefinition(
+      id: 'coffee_avg_4',
+      emoji: '👑',
+      title: 'Quality Palate',
+      description: 'Avg rating ≥ 4 across 10+ coffees',
+      category: 'coffee',
+    ),
   ];
 
   // ---------------------------------------------------------------------------
@@ -366,6 +460,7 @@ class AchievementProvider extends ChangeNotifier {
     required List<SleepLog> sleepLogs,
     required List<RunLog> runLogs,
     List<ActivityLog>? activityLogs,
+    List<CoffeeLog>? coffeeLogs,
   }) async {
     _newlyUnlocked = [];
 
@@ -464,6 +559,13 @@ class AchievementProvider extends ChangeNotifier {
     if (hockeyDays.isNotEmpty) await _tryUnlock('sport_hockey_first');
     if (hockeyDays.length >= 5) await _tryUnlock('sport_hockey_5');
 
+    final tennisDays = dayLogs.where((d) => d.hasTennis).length;
+    if (tennisDays >= 5) await _tryUnlock('sport_tennis_5');
+
+    final basketballDays = dayLogs.where((d) => d.hasBasketball).toList();
+    if (basketballDays.isNotEmpty) await _tryUnlock('sport_basketball_first');
+    if (basketballDays.length >= 5) await _tryUnlock('sport_basketball_5');
+
     // --- Plank ---
     final plankDays = dayLogs.where((d) => (d.plankSeconds ?? 0) > 0).toList();
     if (plankDays.isNotEmpty) await _tryUnlock('plank_first');
@@ -481,6 +583,45 @@ class AchievementProvider extends ChangeNotifier {
     if (pushupStreak >= 7) await _tryUnlock('pushups_streak_7');
     final totalPushups = dayLogs.fold(0, (sum, d) => sum + (d.pushupsCount ?? 0));
     if (totalPushups >= 1000) await _tryUnlock('pushups_total_1000');
+
+    // --- Coffee ---
+    if (coffeeLogs != null && coffeeLogs.isNotEmpty) {
+      // Volume
+      await _tryUnlock('coffee_first');
+      if (coffeeLogs.length >= 10) await _tryUnlock('coffee_10');
+      if (coffeeLogs.length >= 25) await _tryUnlock('coffee_25');
+      if (coffeeLogs.length >= 50) await _tryUnlock('coffee_50');
+
+      // Brand exploration
+      final uniqueBrands = coffeeLogs.map((l) => l.brand.trim().toLowerCase()).toSet();
+      if (uniqueBrands.length >= 3) await _tryUnlock('coffee_brands_3');
+      if (uniqueBrands.length >= 5) await _tryUnlock('coffee_brands_5');
+
+      // Origin exploration
+      final uniqueOrigins = coffeeLogs
+          .where((l) => l.origin != null && l.origin!.trim().isNotEmpty)
+          .map((l) => l.origin!.trim().toLowerCase())
+          .toSet();
+      if (uniqueOrigins.length >= 3) await _tryUnlock('coffee_origins_3');
+
+      // All roast levels
+      final roastLevels = coffeeLogs.map((l) => l.roastLevel.trim()).toSet();
+      if (roastLevels.containsAll(['Light', 'Medium', 'Medium-Dark', 'Dark'])) {
+        await _tryUnlock('coffee_all_roasts');
+      }
+
+      // Perfect cup
+      if (coffeeLogs.any((l) => l.rating >= 5)) {
+        await _tryUnlock('coffee_five_star');
+      }
+
+      // Quality palate
+      if (coffeeLogs.length >= 10) {
+        final avgRating = coffeeLogs.fold(0, (sum, l) => sum + l.rating) /
+            coffeeLogs.length;
+        if (avgRating >= 4.0) await _tryUnlock('coffee_avg_4');
+      }
+    }
 
     if (_newlyUnlocked.isNotEmpty) {
       notifyListeners();

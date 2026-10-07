@@ -93,7 +93,7 @@ void main() {
     expect(find.byType(LineChart), findsNothing);
 
     // Find the single Progress segment button in the section header and tap it
-    final progressButton = find.text('Progress');
+    final progressButton = find.text('📈');
     expect(progressButton, findsOneWidget);
 
     await tester.tap(progressButton);
@@ -103,8 +103,8 @@ void main() {
     expect(find.byType(LineChart), findsNWidgets(2));
     expect(find.byType(BarChart), findsNothing);
 
-    // Switch back to 30d
-    final thirtyDaysButton = find.text('30d');
+    // Switch back to 30D
+    final thirtyDaysButton = find.text('30D');
     await tester.tap(thirtyDaysButton);
     await tester.pumpAndSettle();
 

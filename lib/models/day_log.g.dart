@@ -85,6 +85,10 @@ class ActivityTypeAdapter extends TypeAdapter<ActivityType> {
         return ActivityType.badminton;
       case 6:
         return ActivityType.hockey;
+      case 7:
+        return ActivityType.tennis;
+      case 8:
+        return ActivityType.basketball;
       default:
         return ActivityType.gym;
     }
@@ -107,6 +111,10 @@ class ActivityTypeAdapter extends TypeAdapter<ActivityType> {
         writer.writeByte(5);
       case ActivityType.hockey:
         writer.writeByte(6);
+      case ActivityType.tennis:
+        writer.writeByte(7);
+      case ActivityType.basketball:
+        writer.writeByte(8);
     }
   }
 

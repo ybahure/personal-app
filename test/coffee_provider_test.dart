@@ -24,6 +24,16 @@ class MockStorageService extends Fake implements StorageService {
   Future<void> deleteCoffeeLog(String id) async {
     _logs.removeWhere((l) => l.id == id);
   }
+
+  List<String> _customNotes = [];
+
+  @override
+  List<String> getCustomFlavourNotes() => List.from(_customNotes);
+
+  @override
+  Future<void> saveCustomFlavourNotes(List<String> notes) async {
+    _customNotes = List.from(notes);
+  }
 }
 
 class Fake implements StorageService {
@@ -209,5 +219,72 @@ void main() {
 
     expect(provider.allBrands, ['Alpha', 'Zeta']);
     expect(provider.allOrigins, ['Brazil', 'Ethiopia']);
+  });
+
+  test('sorts logs by roastDate (newest first), falling back to date', () async {
+    final now = DateTime.now();
+    await provider.addLog(
+      brand: 'Old Roast',
+      roastLevel: 'Medium',
+      roastDate: now.subtract(const Duration(days: 10)),
+    );
+    await provider.addLog(
+      brand: 'Fresh Roast',
+      roastLevel: 'Light',
+      roastDate: now.subtract(const Duration(days: 1)),
+    );
+    await provider.addLog(
+      brand: 'Medium Roast Date',
+      roastLevel: 'Dark',
+      roastDate: now.subtract(const Duration(days: 5)),
+    );
+
+    expect(provider.logs[0].brand, 'Fresh Roast');
+    expect(provider.logs[1].brand, 'Medium Roast Date');
+    expect(provider.logs[2].brand, 'Old Roast');
+  });
+
+  test('custom flavour notes are persisted and avoid duplicates', () async {
+    await provider.addCustomFlavourNote('Jasmine');
+    await provider.addCustomFlavourNote('jasmine'); // case-insensitive duplicate
+    await provider.addCustomFlavourNote('Bergamot');
+
+    expect(provider.customFlavourNotes.length, 2);
+    expect(provider.customFlavourNotes, ['Bergamot', 'Jasmine']);
+    expect(mockStorage.getCustomFlavourNotes(), ['Bergamot', 'Jasmine']);
+
+    // Log with flavour notes automatically adds to custom notes
+    await provider.addLog(
+      brand: 'Specialty',
+      roastLevel: 'Light',
+      flavourNotes: ['Lavender', 'Jasmine'],
+    );
+    expect(provider.customFlavourNotes.contains('Lavender'), isTrue);
+  });
+
+  test('coffeeType is stored and allCoffeeTypes returns sorted unique types', () async {
+    await provider.addLog(
+      brand: 'Araku Coffee',
+      coffeeType: 'Selection',
+      roastLevel: 'Medium',
+    );
+    await provider.addLog(
+      brand: 'Araku Coffee',
+      coffeeType: 'Signature',
+      roastLevel: 'Dark',
+    );
+    await provider.addLog(
+      brand: 'Blue Tokai',
+      coffeeType: 'Attikan Estate',
+      roastLevel: 'Medium-Dark',
+    );
+    await provider.addLog(
+      brand: 'Blue Tokai',
+      coffeeType: 'Attikan Estate', // duplicate type
+      roastLevel: 'Medium',
+    );
+
+    expect(provider.logs.firstWhere((l) => l.coffeeType == 'Selection').brand, 'Araku Coffee');
+    expect(provider.allCoffeeTypes, ['Attikan Estate', 'Selection', 'Signature']);
   });
 }

@@ -445,7 +445,9 @@ class _CoffeeLogScreenState extends State<CoffeeLogScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      log.brand,
+                      log.coffeeType != null && log.coffeeType!.trim().isNotEmpty
+                          ? '${log.brand} · ${log.coffeeType}'
+                          : log.brand,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -486,13 +488,30 @@ class _CoffeeLogScreenState extends State<CoffeeLogScreen> {
               // Subtitle row
               Row(
                 children: [
-                  Text(
-                    dateFormat.format(log.date),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  if (log.roastDate != null) ...[
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      size: 13,
+                      color: theme.colorScheme.primary,
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Roast: ${dateFormat.format(log.roastDate!)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ] else ...[
+                    Text(
+                      dateFormat.format(log.date),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,

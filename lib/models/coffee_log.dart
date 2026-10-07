@@ -4,6 +4,7 @@ class CoffeeLog extends HiveObject {
   final String id;
   final DateTime date;
   final String brand;
+  final String? coffeeType; // e.g. Selection, Signature, Attikan Estate
   final String? origin;
   final String roastLevel; // Light, Medium, Medium-Dark, Dark
   final List<String> flavourNotes;
@@ -17,11 +18,13 @@ class CoffeeLog extends HiveObject {
   final String? storeName;
   final String? purchaseUrl;
   final String? notes;
+  final DateTime? roastDate;
 
   CoffeeLog({
     required this.id,
     required this.date,
     required this.brand,
+    this.coffeeType,
     this.origin,
     required this.roastLevel,
     this.flavourNotes = const [],
@@ -35,12 +38,14 @@ class CoffeeLog extends HiveObject {
     this.storeName,
     this.purchaseUrl,
     this.notes,
+    this.roastDate,
   });
 
   CoffeeLog copyWith({
     String? id,
     DateTime? date,
     String? brand,
+    String? coffeeType,
     String? origin,
     String? roastLevel,
     List<String>? flavourNotes,
@@ -54,11 +59,13 @@ class CoffeeLog extends HiveObject {
     String? storeName,
     String? purchaseUrl,
     String? notes,
+    DateTime? roastDate,
   }) {
     return CoffeeLog(
       id: id ?? this.id,
       date: date ?? this.date,
       brand: brand ?? this.brand,
+      coffeeType: coffeeType ?? this.coffeeType,
       origin: origin ?? this.origin,
       roastLevel: roastLevel ?? this.roastLevel,
       flavourNotes: flavourNotes ?? this.flavourNotes,
@@ -72,6 +79,7 @@ class CoffeeLog extends HiveObject {
       storeName: storeName ?? this.storeName,
       purchaseUrl: purchaseUrl ?? this.purchaseUrl,
       notes: notes ?? this.notes,
+      roastDate: roastDate ?? this.roastDate,
     );
   }
 }
@@ -103,13 +111,15 @@ class CoffeeLogAdapter extends TypeAdapter<CoffeeLog> {
       storeName: fields[13] as String?,
       purchaseUrl: fields[14] as String?,
       notes: fields[15] as String?,
+      roastDate: fields[16] as DateTime?,
+      coffeeType: fields[17] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, CoffeeLog obj) {
     writer
-      ..writeByte(16) // number of fields
+      ..writeByte(18) // number of fields
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -141,7 +151,11 @@ class CoffeeLogAdapter extends TypeAdapter<CoffeeLog> {
       ..writeByte(14)
       ..write(obj.purchaseUrl)
       ..writeByte(15)
-      ..write(obj.notes);
+      ..write(obj.notes)
+      ..writeByte(16)
+      ..write(obj.roastDate)
+      ..writeByte(17)
+      ..write(obj.coffeeType);
   }
 
   @override

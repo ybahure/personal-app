@@ -174,6 +174,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         case ActivityType.hockey:
                                           color = AppColors.hockey;
                                           break;
+                                        case ActivityType.tennis:
+                                          color = AppColors.tennis;
+                                          break;
+                                        case ActivityType.basketball:
+                                          color = AppColors.basketball;
+                                          break;
                                       }
                                       return Container(
                                         margin: const EdgeInsets.symmetric(
@@ -305,13 +311,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label = 'Hockey';
                         color = AppColors.hockey;
                         break;
+                      case ActivityType.tennis:
+                        icon = Icons.sports_tennis;
+                        label = 'Tennis / Racquetball';
+                        color = AppColors.tennis;
+                        break;
+                      case ActivityType.basketball:
+                        icon = Icons.sports_basketball;
+                        label = 'Basketball';
+                        color = AppColors.basketball;
+                        break;
                     }
                     // Look up activity log for detail subtitle
                     final activityLog = workout.getActivityLogForDate(day, type);
                     String? subtitle;
                     if (activityLog != null) {
                       subtitle = '${activityLog.formattedDuration} — RPE ${activityLog.perceivedEffort} (${activityLog.effortLabel})';
-                    } else if (type == ActivityType.swim || type == ActivityType.football || type == ActivityType.tt || type == ActivityType.badminton || type == ActivityType.hockey) {
+                    } else if (type == ActivityType.swim || type == ActivityType.football || type == ActivityType.tt || type == ActivityType.badminton || type == ActivityType.hockey || type == ActivityType.tennis || type == ActivityType.basketball) {
                       subtitle = 'No details recorded';
                     }
                     return Slidable(

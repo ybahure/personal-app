@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../providers/coffee_provider.dart';
 import '../../models/coffee_log.dart';
@@ -40,14 +41,17 @@ class AddCoffeeLogScreen extends StatefulWidget {
 class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _brandController;
+  late TextEditingController _coffeeTypeController;
   late TextEditingController _originController;
   late TextEditingController _priceController;
   late TextEditingController _weightController;
   late TextEditingController _storeController;
   late TextEditingController _urlController;
   late TextEditingController _notesController;
+  late TextEditingController _customNoteController;
 
   late String _roastLevel;
+  DateTime? _roastDate;
   late List<String> _flavourNotes;
   late int _rating;
   late int _acidity;
@@ -62,6 +66,7 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
     super.initState();
     final log = widget.existingLog;
     _brandController = TextEditingController(text: log?.brand ?? '');
+    _coffeeTypeController = TextEditingController(text: log?.coffeeType ?? '');
     _originController = TextEditingController(text: log?.origin ?? '');
     _priceController = TextEditingController(
       text: log?.priceInr != null ? log!.priceInr!.toStringAsFixed(0) : '',
@@ -72,7 +77,9 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
     _storeController = TextEditingController(text: log?.storeName ?? '');
     _urlController = TextEditingController(text: log?.purchaseUrl ?? '');
     _notesController = TextEditingController(text: log?.notes ?? '');
+    _customNoteController = TextEditingController();
     _roastLevel = log?.roastLevel ?? 'Medium';
+    _roastDate = log?.roastDate;
     _flavourNotes = List.from(log?.flavourNotes ?? []);
     _rating = log?.rating ?? 3;
     _acidity = log?.acidity ?? 3;
@@ -84,12 +91,14 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
   @override
   void dispose() {
     _brandController.dispose();
+    _coffeeTypeController.dispose();
     _originController.dispose();
     _priceController.dispose();
     _weightController.dispose();
     _storeController.dispose();
     _urlController.dispose();
     _notesController.dispose();
+    _customNoteController.dispose();
     super.dispose();
   }
 
@@ -108,14 +117,23 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            // --- Brand ---
+            // --- Brand / Roaster ---
             _buildAutocompleteField(
               controller: _brandController,
-              label: 'Brand *',
-              hint: 'e.g. Blue Tokai',
+              label: 'Brand / Roaster *',
+              hint: 'e.g. Araku Coffee, Blue Tokai',
               suggestions: provider.allBrands,
               validator: (v) =>
                   v == null || v.trim().isEmpty ? 'Brand is required' : null,
+            ),
+            const SizedBox(height: 16),
+
+            // --- Coffee Type / Name ---
+            _buildAutocompleteField(
+              controller: _coffeeTypeController,
+              label: 'Coffee Type / Name',
+              hint: 'e.g. Selection, Signature, Attikan Estate',
+              suggestions: provider.allCoffeeTypes,
             ),
             const SizedBox(height: 16),
 
@@ -146,6 +164,54 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
               selected: {_roastLevel},
               onSelectionChanged: (v) => setState(() => _roastLevel = v.first),
               showSelectedIcon: false,
+            ),
+            const SizedBox(height: 20),
+
+            // --- Roast Date ---
+            Text('Roast Date', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: _pickRoastDate,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: theme.colorScheme.outline.withValues(alpha: 0.5),
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _roastDate != null
+                            ? DateFormat.yMMMMd().format(_roastDate!)
+                            : 'Select Roast Date (optional)',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: _roastDate != null
+                              ? theme.colorScheme.onSurface
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (_roastDate != null)
+                      IconButton(
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () => setState(() => _roastDate = null),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 24),
 
@@ -290,12 +356,27 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
   }
 
   Widget _buildFlavourNoteChips(ThemeData theme) {
-    // Combine default suggestions and any custom notes already added
-    final allSuggestions = {
+    final provider = context.watch<CoffeeProvider>();
+
+    // Combine default suggestions, stored custom notes, and currently selected notes
+    // Deduplicate case-insensitively while preserving Title Case
+    final seen = <String>{};
+    final allSuggestions = <String>[];
+
+    for (final note in [
       ..._defaultFlavourSuggestions,
+      ...provider.customFlavourNotes,
       ..._flavourNotes,
-    }.toList()
-      ..sort();
+    ]) {
+      final trimmed = note.trim();
+      final lower = trimmed.toLowerCase();
+      if (lower.isNotEmpty && !seen.contains(lower)) {
+        seen.add(lower);
+        final formatted = trimmed[0].toUpperCase() + trimmed.substring(1);
+        allSuggestions.add(formatted);
+      }
+    }
+    allSuggestions.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,16 +385,24 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
           spacing: 8,
           runSpacing: 4,
           children: allSuggestions.map((note) {
-            final selected = _flavourNotes.contains(note);
+            final selected = _flavourNotes.any(
+              (n) => n.trim().toLowerCase() == note.toLowerCase(),
+            );
             return FilterChip(
               label: Text(note),
               selected: selected,
               onSelected: (v) {
                 setState(() {
                   if (v) {
-                    _flavourNotes.add(note);
+                    if (!_flavourNotes.any(
+                      (n) => n.trim().toLowerCase() == note.toLowerCase(),
+                    )) {
+                      _flavourNotes.add(note);
+                    }
                   } else {
-                    _flavourNotes.remove(note);
+                    _flavourNotes.removeWhere(
+                      (n) => n.trim().toLowerCase() == note.toLowerCase(),
+                    );
                   }
                 });
               },
@@ -324,26 +413,61 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
         ),
         const SizedBox(height: 8),
         // Custom note input
-        SizedBox(
-          height: 40,
-          child: TextField(
-            decoration: const InputDecoration(
-              isDense: true,
-              hintText: 'Add custom note…',
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 40,
+                child: TextField(
+                  controller: _customNoteController,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    hintText: 'Add custom note…',
+                    border: OutlineInputBorder(),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  ),
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _addCustomNote(),
+                ),
+              ),
             ),
-            textInputAction: TextInputAction.done,
-            onSubmitted: (value) {
-              final trimmed = value.trim();
-              if (trimmed.isNotEmpty && !_flavourNotes.contains(trimmed)) {
-                setState(() => _flavourNotes.add(trimmed));
-              }
-            },
-          ),
+            const SizedBox(width: 8),
+            IconButton.filledTonal(
+              onPressed: _addCustomNote,
+              icon: const Icon(Icons.add, size: 20),
+              tooltip: 'Add Note',
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
         ),
       ],
     );
+  }
+
+  void _addCustomNote() {
+    final text = _customNoteController.text.trim();
+    if (text.isEmpty) return;
+
+    final formatted = text[0].toUpperCase() + text.substring(1);
+
+    if (!_flavourNotes.any((n) => n.trim().toLowerCase() == formatted.toLowerCase())) {
+      setState(() => _flavourNotes.add(formatted));
+    }
+
+    context.read<CoffeeProvider>().addCustomFlavourNote(formatted);
+    _customNoteController.clear();
+  }
+
+  Future<void> _pickRoastDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _roastDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked != null) {
+      setState(() => _roastDate = picked);
+    }
   }
 
   Widget _buildStarRatingRow(
@@ -423,6 +547,9 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
     if (_isEditing) {
       final updated = widget.existingLog!.copyWith(
         brand: _brandController.text.trim(),
+        coffeeType: _coffeeTypeController.text.trim().isEmpty
+            ? null
+            : _coffeeTypeController.text.trim(),
         origin: _originController.text.trim().isEmpty
             ? null
             : _originController.text.trim(),
@@ -444,11 +571,15 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
         notes: _notesController.text.trim().isEmpty
             ? null
             : _notesController.text.trim(),
+        roastDate: _roastDate,
       );
       provider.updateLog(updated);
     } else {
       provider.addLog(
         brand: _brandController.text.trim(),
+        coffeeType: _coffeeTypeController.text.trim().isEmpty
+            ? null
+            : _coffeeTypeController.text.trim(),
         origin: _originController.text.trim().isEmpty
             ? null
             : _originController.text.trim(),
@@ -470,6 +601,7 @@ class _AddCoffeeLogScreenState extends State<AddCoffeeLogScreen> {
         notes: _notesController.text.trim().isEmpty
             ? null
             : _notesController.text.trim(),
+        roastDate: _roastDate,
       );
     }
     Navigator.pop(context);

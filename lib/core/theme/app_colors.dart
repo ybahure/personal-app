@@ -17,6 +17,8 @@ class AppColors {
   static const Color tt = Color(0xFFEC407A);
   static const Color badminton = Color(0xFFAB47BC);
   static const Color hockey = Color(0xFF26A69A);
+  static const Color tennis = Color(0xFFFDD835);
+  static const Color basketball = Color(0xFFFF6D00);
 
   // Status colors
   static const Color success = Color(0xFF4CAF50);

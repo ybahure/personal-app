@@ -14,18 +14,20 @@ class AchievementsScreen extends StatelessWidget {
     final provider = context.watch<AchievementProvider>();
 
     // Group badges by category
-    const categoryOrder = ['consistency', 'volume', 'endurance', 'recovery'];
+    const categoryOrder = ['consistency', 'volume', 'endurance', 'recovery', 'coffee'];
     const categoryLabels = {
       'consistency': 'Consistency',
       'volume': 'Volume',
       'endurance': 'Endurance',
       'recovery': 'Recovery',
+      'coffee': 'Coffee',
     };
     const categoryIcons = {
       'consistency': Icons.local_fire_department_rounded,
       'volume': Icons.fitness_center_rounded,
       'endurance': Icons.directions_run_rounded,
       'recovery': Icons.bedtime_rounded,
+      'coffee': Icons.coffee_rounded,
     };
 
     return Scaffold(

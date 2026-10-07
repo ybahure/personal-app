@@ -69,6 +69,7 @@ void main() async {
     // Link achievement provider
     sleepProvider.setAchievementProvider(achievementProvider);
     workoutProvider.setAchievementProvider(achievementProvider);
+    coffeeProvider.setAchievementProvider(achievementProvider);
 
     // Schedule notifications based on current data
     notificationService.rescheduleNotifications(
@@ -82,6 +83,7 @@ void main() async {
       sleepLogs: sleepProvider.logs,
       runLogs: workoutProvider.runLogs,
       activityLogs: workoutProvider.activityLogs,
+      coffeeLogs: coffeeProvider.logs,
     );
 
     // Auth service

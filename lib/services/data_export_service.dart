@@ -147,6 +147,7 @@ class DataExportService {
               'id': c.id,
               'date': c.date.toIso8601String(),
               'brand': c.brand,
+              'coffeeType': c.coffeeType,
               'origin': c.origin,
               'roastLevel': c.roastLevel,
               'flavourNotes': c.flavourNotes,
@@ -160,6 +161,7 @@ class DataExportService {
               'storeName': c.storeName,
               'purchaseUrl': c.purchaseUrl,
               'notes': c.notes,
+              'roastDate': c.roastDate?.toIso8601String(),
             },
           )
           .toList(),
@@ -382,6 +384,7 @@ class DataExportService {
           id: item['id'],
           date: DateTime.parse(item['date']),
           brand: item['brand'] ?? '',
+          coffeeType: item['coffeeType'] as String?,
           origin: item['origin'],
           roastLevel: item['roastLevel'] ?? 'Medium',
           flavourNotes: List<String>.from(item['flavourNotes'] ?? []),
@@ -395,6 +398,9 @@ class DataExportService {
           storeName: item['storeName'],
           purchaseUrl: item['purchaseUrl'],
           notes: item['notes'],
+          roastDate: item['roastDate'] != null
+              ? DateTime.parse(item['roastDate'])
+              : null,
         );
         await _storage.coffeeLogsBox.put(cl.id, cl);
       }

@@ -251,4 +251,19 @@ class StorageService {
   Future<void> deleteCoffeeLog(String id) async {
     await coffeeLogsBox.delete(id);
   }
+
+  // --- Custom Flavour Notes ---
+  static const String _customFlavourNotesKey = 'customFlavourNotes';
+
+  List<String> getCustomFlavourNotes() {
+    final list = settingsBox.get(_customFlavourNotesKey);
+    if (list is List) {
+      return list.map((e) => e.toString()).toList();
+    }
+    return [];
+  }
+
+  Future<void> saveCustomFlavourNotes(List<String> notes) async {
+    await settingsBox.put(_customFlavourNotesKey, notes);
+  }
 }

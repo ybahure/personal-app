@@ -212,6 +212,7 @@ class CloudSyncService {
             'id': c.id,
             'date': c.date.toIso8601String(),
             'brand': c.brand,
+            'coffeeType': c.coffeeType,
             'origin': c.origin,
             'roastLevel': c.roastLevel,
             'flavourNotes': c.flavourNotes,
@@ -225,6 +226,7 @@ class CloudSyncService {
             'storeName': c.storeName,
             'purchaseUrl': c.purchaseUrl,
             'notes': c.notes,
+            'roastDate': c.roastDate?.toIso8601String(),
           },
         )
         .toList();

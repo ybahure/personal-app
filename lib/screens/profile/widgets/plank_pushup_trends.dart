@@ -6,9 +6,9 @@ import 'package:intl/intl.dart';
 import '../../../providers/workout_provider.dart';
 
 enum TrendViewMode {
-  sevenDays('7d'),
-  thirtyDays('30d'),
-  progress('Progress');
+  sevenDays('7D'),
+  thirtyDays('30D'),
+  progress('📈');
 
   final String label;
   const TrendViewMode(this.label);
@@ -46,40 +46,39 @@ class _PlankPushupTrendsState extends State<PlankPushupTrends> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Plank & Pushups',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+              Flexible(
+                child: Text(
+                  'Plank & Pushups',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               SegmentedButton<TrendViewMode>(
                 showSelectedIcon: false,
                 style: ButtonStyle(
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: WidgetStateProperty.all(const Size(0, 32)),
                   padding: WidgetStateProperty.all(
-                    const EdgeInsets.symmetric(horizontal: 8),
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
                   ),
                 ),
                 segments: const [
                   ButtonSegment(
                     value: TrendViewMode.sevenDays,
-                    label: Text('7d', style: TextStyle(fontSize: 12)),
+                    label: Text('7D', style: TextStyle(fontSize: 11)),
                   ),
                   ButtonSegment(
                     value: TrendViewMode.thirtyDays,
-                    label: Text('30d', style: TextStyle(fontSize: 12)),
+                    label: Text('30D', style: TextStyle(fontSize: 11)),
                   ),
                   ButtonSegment(
                     value: TrendViewMode.progress,
-                    label: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.show_chart_rounded, size: 14),
-                        SizedBox(width: 4),
-                        Text('Progress', style: TextStyle(fontSize: 12)),
-                      ],
-                    ),
+                    label: Text('📈', style: TextStyle(fontSize: 12)),
+                    tooltip: 'Progress',
                   ),
                 ],
                 selected: {_viewMode},
