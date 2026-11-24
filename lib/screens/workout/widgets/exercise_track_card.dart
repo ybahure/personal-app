@@ -26,6 +26,7 @@ class ExerciseTrackCard extends StatefulWidget {
 class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
   late List<WorkoutSet> _sets;
   bool _completed = false;
+  String? _unitOverride;
 
   @override
   void initState() {
@@ -36,6 +37,12 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
   String _capitalize(String text) {
     if (text.isEmpty) return text;
     return text[0].toUpperCase() + text.substring(1);
+  }
+
+  String _formatWeight(double value) {
+    if (value <= 0) return '';
+    if (value % 1 == 0) return value.toInt().toString();
+    return double.parse(value.toStringAsFixed(2)).toString();
   }
 
   @override
@@ -139,7 +146,7 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                   final setIndex = entry.key;
                   final setData = entry.value;
                   final profile = context.watch<ProfileProvider>().profile;
-                  final unit = profile?.weightUnit ?? 'kg';
+                  final unit = _unitOverride ?? profile?.weightUnit ?? 'kg';
 
                   return TableRow(
                     children: [
@@ -162,22 +169,11 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                               height: 36,
                               child: Builder(
                                 builder: (context) {
-                                  final text = unit == 'lbs'
-                                      ? (setData.weightLbs > 0
-                                            ? (setData.weightLbs % 1 == 0
-                                                  ? setData.weightLbs
-                                                        .toInt()
-                                                        .toString()
-                                                  : setData.weightLbs
-                                                        .toString())
-                                            : '')
-                                      : (setData.weightKg > 0
-                                            ? (setData.weightKg % 1 == 0
-                                                  ? setData.weightKg
-                                                        .toInt()
-                                                        .toString()
-                                                  : setData.weightKg.toString())
-                                            : '');
+                                  final text = _formatWeight(
+                                    unit == 'lbs'
+                                        ? setData.weightLbs
+                                        : setData.weightKg,
+                                  );
                                   return TextField(
                                     controller:
                                         TextEditingController(text: text)
@@ -227,13 +223,27 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                                 },
                               ),
                             ),
-                            Text(
-                              unit == 'lbs'
-                                  ? '${setData.weightKg.toStringAsFixed(1)} kg'
-                                  : '${setData.weightLbs.toStringAsFixed(1)} lbs',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontSize: 9,
-                                color: theme.colorScheme.onSurfaceVariant,
+                            InkWell(
+                              borderRadius: BorderRadius.circular(4),
+                              onTap: () {
+                                setState(() {
+                                  _unitOverride = unit == 'lbs' ? 'kg' : 'lbs';
+                                });
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                child: Text(
+                                  unit == 'lbs'
+                                      ? '${setData.weightKg.toStringAsFixed(1)} kg'
+                                      : '${setData.weightLbs.toStringAsFixed(1)} lbs',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontSize: 9,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
                               ),
                             ),
                           ],

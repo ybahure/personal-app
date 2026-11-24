@@ -310,34 +310,41 @@ class _DashboardFabState extends State<DashboardFab>
   void _showSportsOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
         final theme = Theme.of(ctx);
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  'Log a Sport',
-                  style: theme.textTheme.headlineSmall,
-                ),
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 20, 0, 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      'Log a Sport',
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSportTile(ctx, Icons.pool, 'Swim', AppColors.swim, ActivityType.swim),
+                  _buildSportTile(ctx, Icons.sports_soccer, 'Football', AppColors.football, ActivityType.football),
+                  _buildSportTile(ctx, Icons.sports_tennis, 'Table Tennis', AppColors.tt, ActivityType.tt),
+                  _buildSportTile(ctx, Icons.sports_tennis, 'Badminton', AppColors.badminton, ActivityType.badminton),
+                  _buildSportTile(ctx, Icons.sports_hockey, 'Hockey', AppColors.hockey, ActivityType.hockey),
+                  _buildSportTile(ctx, Icons.sports_tennis, 'Tennis / Racquetball', AppColors.tennis, ActivityType.tennis),
+                  _buildSportTile(ctx, Icons.sports_basketball, 'Basketball', AppColors.basketball, ActivityType.basketball),
+                  const SizedBox(height: 16),
+                ],
               ),
-              const SizedBox(height: 16),
-              _buildSportTile(ctx, Icons.pool, 'Swim', AppColors.swim, ActivityType.swim),
-              _buildSportTile(ctx, Icons.sports_soccer, 'Football', AppColors.football, ActivityType.football),
-              _buildSportTile(ctx, Icons.sports_tennis, 'Table Tennis', AppColors.tt, ActivityType.tt),
-              _buildSportTile(ctx, Icons.sports_tennis, 'Badminton', AppColors.badminton, ActivityType.badminton),
-              _buildSportTile(ctx, Icons.sports_hockey, 'Hockey', AppColors.hockey, ActivityType.hockey),
-              _buildSportTile(ctx, Icons.sports_tennis, 'Tennis / Racquetball', AppColors.tennis, ActivityType.tennis),
-              _buildSportTile(ctx, Icons.sports_basketball, 'Basketball', AppColors.basketball, ActivityType.basketball),
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
         );
       },

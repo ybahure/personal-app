@@ -157,17 +157,18 @@ class HealthSyncService {
     }
   }
 
-  /// Fetch total walking/running distance (in km) for a given [date].
+  /// Fetch aggregated walking/running distance (in km) for a given [date].
   Future<double> fetchDistanceForDate(DateTime date) async {
     final start = DateTime(date.year, date.month, date.day);
     final end = start.add(const Duration(days: 1)).subtract(const Duration(milliseconds: 1));
     try {
-      final data = await _health.getHealthDataFromTypes(
-        startTime: start,
-        endTime: end,
+      final data = await _health.getHealthIntervalDataFromTypes(
+        startDate: start,
+        endDate: end,
         types: [HealthDataType.DISTANCE_DELTA],
+        interval: const Duration(days: 1).inSeconds,
       );
-      // Sum all distance data points; values are in metres.
+      // Sum aggregated distance buckets; values are in metres.
       double totalMetres = 0;
       for (final dp in data) {
         final val = dp.value;

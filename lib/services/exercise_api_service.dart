@@ -170,10 +170,21 @@ class ExerciseApiService {
         .toList();
   }
 
+  static bool matchesNameQuery(String name, String query) {
+    final words = query
+        .trim()
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (words.isEmpty) return true;
+    final lowerName = name.toLowerCase();
+    return words.every((word) => lowerName.contains(word));
+  }
+
   List<Exercise> searchByName(List<Exercise> exercises, String query) {
-    final lowerQuery = query.toLowerCase();
     return exercises
-        .where((e) => e.name.toLowerCase().contains(lowerQuery))
+        .where((e) => matchesNameQuery(e.name, query))
         .toList();
   }
 
