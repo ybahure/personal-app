@@ -82,6 +82,50 @@ class CoffeeLog extends HiveObject {
       roastDate: roastDate ?? this.roastDate,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'date': date.toIso8601String(),
+    'brand': brand,
+    'coffeeType': coffeeType,
+    'origin': origin,
+    'roastLevel': roastLevel,
+    'flavourNotes': flavourNotes,
+    'rating': rating,
+    'acidity': acidity,
+    'body': body,
+    'balance': balance,
+    'flavour': flavour,
+    'priceInr': priceInr,
+    'weightGrams': weightGrams,
+    'storeName': storeName,
+    'purchaseUrl': purchaseUrl,
+    'notes': notes,
+    'roastDate': roastDate?.toIso8601String(),
+  };
+
+  factory CoffeeLog.fromJson(Map<String, dynamic> json) => CoffeeLog(
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    brand: json['brand'] as String? ?? '',
+    coffeeType: json['coffeeType'] as String?,
+    origin: json['origin'] as String?,
+    roastLevel: json['roastLevel'] as String? ?? 'Medium',
+    flavourNotes: List<String>.from(json['flavourNotes'] ?? []),
+    rating: (json['rating'] as num?)?.toInt() ?? 3,
+    acidity: (json['acidity'] as num?)?.toInt() ?? 3,
+    body: (json['body'] as num?)?.toInt() ?? 3,
+    balance: (json['balance'] as num?)?.toInt() ?? 3,
+    flavour: (json['flavour'] as num?)?.toInt() ?? 3,
+    priceInr: (json['priceInr'] as num?)?.toDouble(),
+    weightGrams: (json['weightGrams'] as num?)?.toInt(),
+    storeName: json['storeName'] as String?,
+    purchaseUrl: json['purchaseUrl'] as String?,
+    notes: json['notes'] as String?,
+    roastDate: json['roastDate'] != null
+        ? DateTime.parse(json['roastDate'] as String)
+        : null,
+  );
 }
 
 class CoffeeLogAdapter extends TypeAdapter<CoffeeLog> {

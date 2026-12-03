@@ -32,14 +32,19 @@ class CloudSyncService {
         final lastBackup = DateTime.fromMillisecondsSinceEpoch(lastMillis);
         final daysSince = now.difference(lastBackup).inDays;
         if (daysSince < _autoBackupIntervalDays) {
-          debugPrint('[AutoBackup] Skipped — last backup was $daysSince day(s) ago');
+          debugPrint(
+            '[AutoBackup] Skipped — last backup was $daysSince day(s) ago',
+          );
           return;
         }
       }
 
       debugPrint('[AutoBackup] Starting weekly auto-backup...');
       final counts = await backup();
-      await _storage.settingsBox.put(_lastAutoBackupKey, now.millisecondsSinceEpoch);
+      await _storage.settingsBox.put(
+        _lastAutoBackupKey,
+        now.millisecondsSinceEpoch,
+      );
       debugPrint('[AutoBackup] Complete: $counts');
     } catch (e, st) {
       debugPrint('[AutoBackup] Failed (non-fatal): $e\n$st');
@@ -61,177 +66,67 @@ class CloudSyncService {
     final userDoc = _firestore.collection('users').doc(uid);
     final counts = <String, int>{};
 
-    // --- Day Logs ---
-    final dayLogs = _storage.dayLogsBox.values
-        .map(
-          (d) => {
-            'id': d.id,
-            'dateKey': d.dateKey,
-            'date': d.date.toIso8601String(),
-            'activities': d.activities.map((a) => a.index).toList(),
-          },
-        )
-        .toList();
-    await userDoc.set({'dayLogs': dayLogs}, SetOptions(merge: true));
-    counts['dayLogs'] = dayLogs.length;
+    Future<void> uploadList(
+      String field,
+      String countKey,
+      List<Map<String, dynamic>> items,
+    ) async {
+      await userDoc.set({field: items}, SetOptions(merge: true));
+      counts[countKey] = items.length;
+    }
 
-    // --- Workout Sessions ---
-    final sessions = _storage.sessionsBox.values
-        .map(
-          (s) => {
-            'id': s.id,
-            'date': s.date.toIso8601String(),
-            'targetMuscleGroups': s.targetMuscleGroups,
-            'exerciseIds': s.exerciseIds,
-            'completed': s.completed,
-            'performance': s.performance.map(
-              (key, sets) => MapEntry(
-                key,
-                sets
-                    .map(
-                      (ws) => {
-                        'weightLbs': ws.weightLbs,
-                        'weightKg': ws.weightKg,
-                        'reps': ws.reps,
-                      },
-                    )
-                    .toList(),
-              ),
-            ),
-          },
-        )
-        .toList();
-    await userDoc.set({'workoutSessions': sessions}, SetOptions(merge: true));
-    counts['sessions'] = sessions.length;
+    await uploadList(
+      'dayLogs',
+      'dayLogs',
+      _storage.dayLogsBox.values.map((d) => d.toJson()).toList(),
+    );
+    await uploadList(
+      'workoutSessions',
+      'sessions',
+      _storage.sessionsBox.values.map((s) => s.toJson()).toList(),
+    );
+    await uploadList(
+      'runLogs',
+      'runLogs',
+      _storage.runLogsBox.values.map((r) => r.toJson()).toList(),
+    );
+    await uploadList(
+      'sleepLogs',
+      'sleepLogs',
+      _storage.sleepLogsBox.values.map((s) => s.toJson()).toList(),
+    );
+    await uploadList(
+      'bodyMetrics',
+      'bodyMetrics',
+      _storage.bodyMetricsBox.values.map((m) => m.toJson()).toList(),
+    );
 
-    // --- Run Logs ---
-    final runLogs = _storage.runLogsBox.values
-        .map(
-          (r) => {
-            'id': r.id,
-            'date': r.date.toIso8601String(),
-            'distanceKm': r.distanceKm,
-            'durationSeconds': r.durationSeconds,
-            'elevationGain': r.elevationGain,
-            'source': r.source,
-            'notes': r.notes,
-          },
-        )
-        .toList();
-    await userDoc.set({'runLogs': runLogs}, SetOptions(merge: true));
-    counts['runLogs'] = runLogs.length;
-
-    // --- Sleep Logs ---
-    final sleepLogs = _storage.sleepLogsBox.values
-        .map(
-          (s) => {
-            'id': s.id,
-            'date': s.date.toIso8601String(),
-            'bedtime': s.bedtime.toIso8601String(),
-            'wakeTime': s.wakeTime.toIso8601String(),
-            'avoidedScreentime': s.avoidedScreentime,
-            'quality': s.quality,
-            'mood': s.mood,
-            'notes': s.notes,
-          },
-        )
-        .toList();
-    await userDoc.set({'sleepLogs': sleepLogs}, SetOptions(merge: true));
-    counts['sleepLogs'] = sleepLogs.length;
-
-    // --- Body Metrics ---
-    final bodyMetrics = _storage.bodyMetricsBox.values
-        .map(
-          (m) => {
-            'id': m.id,
-            'date': m.date.toIso8601String(),
-            'weight': m.weight,
-            'bodyFatPercentage': m.bodyFatPercentage,
-            'basalMetabolicRate': m.basalMetabolicRate,
-            'visceralFatLevel': m.visceralFatLevel,
-            'protein': m.protein,
-            'totalBodyWater': m.totalBodyWater,
-            'bodyFatMass': m.bodyFatMass,
-            'recommendedCalorieIntake': m.recommendedCalorieIntake,
-          },
-        )
-        .toList();
-    await userDoc.set({'bodyMetrics': bodyMetrics}, SetOptions(merge: true));
-    counts['bodyMetrics'] = bodyMetrics.length;
-
-    // --- Profile ---
     if (_storage.profileBox.isNotEmpty) {
-      final p = _storage.profileBox.values.first;
       await userDoc.set({
-        'profile': {
-          'name': p.name,
-          'age': p.age,
-          'height': p.height,
-          'weight': p.weight,
-          'gender': p.gender,
-          'birthDate': p.birthDate?.toIso8601String(),
-          'weeklyGoal': p.weeklyGoal,
-          'weightUnit': p.weightUnit,
-        },
+        'profile': _storage.profileBox.values.first.toJson(),
       }, SetOptions(merge: true));
     }
 
-    // --- Routines ---
-    final routines = _storage.routinesBox.values
-        .map(
-          (r) => {
-            'id': r.id,
-            'name': r.name,
-            'exerciseIds': r.exerciseIds,
-            'color': r.color,
-            'targetMuscles': r.targetMuscles,
-          },
-        )
-        .toList();
-    await userDoc.set({'routines': routines}, SetOptions(merge: true));
-    counts['routines'] = routines.length;
-
-    // --- Achievements ---
-    final achievements = _storage.achievementsBox.values
-        .map(
-          (a) => {
-            'id': a.id,
-            'badgeId': a.badgeId,
-            'dateUnlocked': a.dateUnlocked.toIso8601String(),
-            'hasViewed': a.hasViewed,
-          },
-        )
-        .toList();
-    await userDoc.set({'achievements': achievements}, SetOptions(merge: true));
-    counts['achievements'] = achievements.length;
-
-    // --- Coffee Logs ---
-    final coffeeLogs = _storage.coffeeLogsBox.values
-        .map(
-          (c) => {
-            'id': c.id,
-            'date': c.date.toIso8601String(),
-            'brand': c.brand,
-            'coffeeType': c.coffeeType,
-            'origin': c.origin,
-            'roastLevel': c.roastLevel,
-            'flavourNotes': c.flavourNotes,
-            'rating': c.rating,
-            'acidity': c.acidity,
-            'body': c.body,
-            'balance': c.balance,
-            'flavour': c.flavour,
-            'priceInr': c.priceInr,
-            'weightGrams': c.weightGrams,
-            'storeName': c.storeName,
-            'purchaseUrl': c.purchaseUrl,
-            'notes': c.notes,
-            'roastDate': c.roastDate?.toIso8601String(),
-          },
-        )
-        .toList();
-    await userDoc.set({'coffeeLogs': coffeeLogs}, SetOptions(merge: true));
-    counts['coffeeLogs'] = coffeeLogs.length;
+    await uploadList(
+      'routines',
+      'routines',
+      _storage.routinesBox.values.map((r) => r.toJson()).toList(),
+    );
+    await uploadList(
+      'activityLogs',
+      'activityLogs',
+      _storage.activityLogsBox.values.map((a) => a.toJson()).toList(),
+    );
+    await uploadList(
+      'achievements',
+      'achievements',
+      _storage.achievementsBox.values.map((a) => a.toJson()).toList(),
+    );
+    await uploadList(
+      'coffeeLogs',
+      'coffeeLogs',
+      _storage.coffeeLogsBox.values.map((c) => c.toJson()).toList(),
+    );
 
     // Store backup timestamp (remote + local auto-backup timer)
     await userDoc.set({
@@ -277,6 +172,7 @@ class CloudSyncService {
       'sleepLogs': (data['sleepLogs'] as List?)?.length ?? 0,
       'bodyMetrics': (data['bodyMetrics'] as List?)?.length ?? 0,
       'routines': (data['routines'] as List?)?.length ?? 0,
+      'activityLogs': (data['activityLogs'] as List?)?.length ?? 0,
       'achievements': (data['achievements'] as List?)?.length ?? 0,
       'coffeeLogs': (data['coffeeLogs'] as List?)?.length ?? 0,
     };

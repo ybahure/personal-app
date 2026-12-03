@@ -97,4 +97,32 @@ class UserProfile extends HiveObject {
       dailyWalkKmGoal: dailyWalkKmGoal ?? this.dailyWalkKmGoal,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'age': age,
+    'height': height,
+    'weight': weight,
+    'gender': gender,
+    'weeklyGoal': weeklyGoal,
+    'weightUnit': weightUnit,
+    'birthDate': birthDate?.toIso8601String(),
+    if (dailyStepGoal != null) 'dailyStepGoal': dailyStepGoal,
+    if (dailyWalkKmGoal != null) 'dailyWalkKmGoal': dailyWalkKmGoal,
+  };
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
+    name: json['name'] as String? ?? '',
+    age: (json['age'] as num?)?.toInt() ?? 25,
+    height: (json['height'] as num?)?.toDouble() ?? 170.0,
+    weight: (json['weight'] as num?)?.toDouble() ?? 70.0,
+    gender: json['gender'] as String? ?? 'Other',
+    weeklyGoal: (json['weeklyGoal'] as num?)?.toInt() ?? 3,
+    weightUnit: json['weightUnit'] as String? ?? 'kg',
+    birthDate: json['birthDate'] != null
+        ? DateTime.parse(json['birthDate'] as String)
+        : null,
+    dailyStepGoal: (json['dailyStepGoal'] as num?)?.toInt(),
+    dailyWalkKmGoal: (json['dailyWalkKmGoal'] as num?)?.toDouble(),
+  );
 }

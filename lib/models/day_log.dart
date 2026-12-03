@@ -102,4 +102,33 @@ class DayLog extends HiveObject {
   /// Date key for calendar lookups (yyyy-MM-dd)
   String get dateKey =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'dateKey': dateKey,
+    'date': date.toIso8601String(),
+    'activities': activities.map((a) => a.index).toList(),
+    if (sessionId != null) 'sessionId': sessionId,
+    if (runLogId != null) 'runLogId': runLogId,
+    if (steps != null) 'steps': steps,
+    if (walkDistanceKm != null) 'walkDistanceKm': walkDistanceKm,
+    if (plankSeconds != null) 'plankSeconds': plankSeconds,
+    if (pushupsCount != null) 'pushupsCount': pushupsCount,
+  };
+
+  factory DayLog.fromJson(Map<String, dynamic> json) => DayLog(
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    activities: (json['activities'] as List? ?? [])
+        .whereType<int>()
+        .where((i) => i >= 0 && i < ActivityType.values.length)
+        .map((i) => ActivityType.values[i])
+        .toList(),
+    sessionId: json['sessionId'] as String?,
+    runLogId: json['runLogId'] as String?,
+    steps: (json['steps'] as num?)?.toInt(),
+    walkDistanceKm: (json['walkDistanceKm'] as num?)?.toDouble(),
+    plankSeconds: (json['plankSeconds'] as num?)?.toInt(),
+    pushupsCount: (json['pushupsCount'] as num?)?.toInt(),
+  );
 }

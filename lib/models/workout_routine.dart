@@ -29,4 +29,20 @@ class WorkoutRoutine extends HiveObject {
 
   /// Estimated duration in minutes (assuming ~3 mins per exercise)
   int get estimatedDuration => exerciseIds.length * 3;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'exerciseIds': exerciseIds,
+    'color': color,
+    'targetMuscles': targetMuscles,
+  };
+
+  factory WorkoutRoutine.fromJson(Map<String, dynamic> json) => WorkoutRoutine(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    exerciseIds: List<String>.from(json['exerciseIds'] ?? []),
+    color: (json['color'] as num?)?.toInt() ?? 0xFF000000,
+    targetMuscles: List<String>.from(json['targetMuscles'] ?? []),
+  );
 }

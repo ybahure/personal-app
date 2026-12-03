@@ -60,6 +60,32 @@ class SleepLog extends HiveObject {
       period: period ?? this.period,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'date': date.toIso8601String(),
+    'bedtime': bedtime.toIso8601String(),
+    'wakeTime': wakeTime.toIso8601String(),
+    'avoidedScreentime': avoidedScreentime,
+    'quality': quality,
+    'mood': mood,
+    'notes': notes,
+    if (morningErection != null) 'morningErection': morningErection,
+    if (period != null) 'period': period,
+  };
+
+  factory SleepLog.fromJson(Map<String, dynamic> json) => SleepLog(
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    bedtime: DateTime.parse(json['bedtime'] as String),
+    wakeTime: DateTime.parse(json['wakeTime'] as String),
+    avoidedScreentime: json['avoidedScreentime'] as bool? ?? false,
+    quality: (json['quality'] as num?)?.toInt() ?? 5,
+    mood: json['mood'] as String?,
+    notes: json['notes'] as String?,
+    morningErection: (json['morningErection'] as num?)?.toInt(),
+    period: json['period'] as bool?,
+  );
 }
 
 class SleepLogAdapter extends TypeAdapter<SleepLog> {

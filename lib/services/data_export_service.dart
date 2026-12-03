@@ -1,18 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:file_picker/file_picker.dart';
-import 'storage_service.dart';
+import '../models/achievement.dart';
+import '../models/activity_log.dart';
+import '../models/body_metrics.dart';
+import '../models/coffee_log.dart';
 import '../models/day_log.dart';
-import '../models/workout_session.dart';
 import '../models/run_log.dart';
 import '../models/sleep_log.dart';
-import '../models/body_metrics.dart';
-import '../models/workout_routine.dart';
 import '../models/user_profile.dart';
-import '../models/activity_log.dart';
-import '../models/coffee_log.dart';
+import '../models/workout_routine.dart';
+import '../models/workout_session.dart';
+import 'storage_service.dart';
 
 /// Service to export all Hive data as JSON and import it back.
 class DataExportService {
@@ -25,146 +27,23 @@ class DataExportService {
     final data = <String, dynamic>{
       'exportDate': DateTime.now().toIso8601String(),
       'version': 1,
-      'dayLogs': _storage.dayLogsBox.values
-          .map(
-            (d) => {
-              'id': d.id,
-              'dateKey': d.dateKey,
-              'date': d.date.toIso8601String(),
-              'activities': d.activities.map((a) => a.index).toList(),
-              if (d.steps != null) 'steps': d.steps,
-              if (d.walkDistanceKm != null) 'walkDistanceKm': d.walkDistanceKm,
-            },
-          )
-          .toList(),
-      'workoutSessions': _storage.sessionsBox.values
-          .map(
-            (s) => {
-              'id': s.id,
-              'date': s.date.toIso8601String(),
-              'targetMuscleGroups': s.targetMuscleGroups,
-              'exerciseIds': s.exerciseIds,
-              'completed': s.completed,
-              'performance': s.performance.map(
-                (key, sets) => MapEntry(
-                  key,
-                  sets
-                      .map(
-                        (ws) => {
-                          'weightLbs': ws.weightLbs,
-                          'weightKg': ws.weightKg,
-                          'reps': ws.reps,
-                        },
-                      )
-                      .toList(),
-                ),
-              ),
-            },
-          )
-          .toList(),
-      'runLogs': _storage.runLogsBox.values
-          .map(
-            (r) => {
-              'id': r.id,
-              'date': r.date.toIso8601String(),
-              'distanceKm': r.distanceKm,
-              'durationSeconds': r.durationSeconds,
-              'elevationGain': r.elevationGain,
-              'source': r.source,
-              'notes': r.notes,
-            },
-          )
-          .toList(),
-      'sleepLogs': _storage.sleepLogsBox.values
-          .map(
-            (s) => {
-              'id': s.id,
-              'date': s.date.toIso8601String(),
-              'bedtime': s.bedtime.toIso8601String(),
-              'wakeTime': s.wakeTime.toIso8601String(),
-              'avoidedScreentime': s.avoidedScreentime,
-              'quality': s.quality,
-              'mood': s.mood,
-              'notes': s.notes,
-            },
-          )
-          .toList(),
-      'bodyMetrics': _storage.bodyMetricsBox.values
-          .map(
-            (m) => {
-              'id': m.id,
-              'date': m.date.toIso8601String(),
-              'weight': m.weight,
-              'bodyFatPercentage': m.bodyFatPercentage,
-              'basalMetabolicRate': m.basalMetabolicRate,
-              'visceralFatLevel': m.visceralFatLevel,
-              'protein': m.protein,
-              'totalBodyWater': m.totalBodyWater,
-              'bodyFatMass': m.bodyFatMass,
-              'recommendedCalorieIntake': m.recommendedCalorieIntake,
-            },
-          )
-          .toList(),
+      'dayLogs': _storage.dayLogsBox.values.map((d) => d.toJson()).toList(),
+      'workoutSessions':
+          _storage.sessionsBox.values.map((s) => s.toJson()).toList(),
+      'runLogs': _storage.runLogsBox.values.map((r) => r.toJson()).toList(),
+      'sleepLogs': _storage.sleepLogsBox.values.map((s) => s.toJson()).toList(),
+      'bodyMetrics':
+          _storage.bodyMetricsBox.values.map((m) => m.toJson()).toList(),
       'profile': _storage.profileBox.isNotEmpty
-          ? (() {
-              final p = _storage.profileBox.values.first;
-              return {
-                'name': p.name,
-                'height': p.height,
-                'weight': p.weight,
-                'birthDate': p.birthDate?.toIso8601String(),
-                'weeklyGoal': p.weeklyGoal,
-                'weightUnit': p.weightUnit,
-              };
-            })()
+          ? _storage.profileBox.values.first.toJson()
           : null,
-      'routines': _storage.routinesBox.values
-          .map(
-            (r) => {
-              'id': r.id,
-              'name': r.name,
-              'exerciseIds': r.exerciseIds,
-              'color': r.color,
-              'targetMuscles': r.targetMuscles,
-            },
-          )
-          .toList(),
-      'activityLogs': _storage.activityLogsBox.values
-          .map(
-            (a) => {
-              'id': a.id,
-              'date': a.date.toIso8601String(),
-              'type': a.type.index,
-              'durationMinutes': a.durationMinutes,
-              'perceivedEffort': a.perceivedEffort,
-              'notes': a.notes,
-            },
-          )
-          .toList(),
-      'coffeeLogs': _storage.coffeeLogsBox.values
-          .map(
-            (c) => {
-              'id': c.id,
-              'date': c.date.toIso8601String(),
-              'brand': c.brand,
-              'coffeeType': c.coffeeType,
-              'origin': c.origin,
-              'roastLevel': c.roastLevel,
-              'flavourNotes': c.flavourNotes,
-              'rating': c.rating,
-              'acidity': c.acidity,
-              'body': c.body,
-              'balance': c.balance,
-              'flavour': c.flavour,
-              'priceInr': c.priceInr,
-              'weightGrams': c.weightGrams,
-              'storeName': c.storeName,
-              'purchaseUrl': c.purchaseUrl,
-              'notes': c.notes,
-              'roastDate': c.roastDate?.toIso8601String(),
-            },
-          )
-          .toList(),
+      'routines': _storage.routinesBox.values.map((r) => r.toJson()).toList(),
+      'activityLogs':
+          _storage.activityLogsBox.values.map((a) => a.toJson()).toList(),
+      'achievements':
+          _storage.achievementsBox.values.map((a) => a.toJson()).toList(),
+      'coffeeLogs':
+          _storage.coffeeLogsBox.values.map((c) => c.toJson()).toList(),
     };
 
     return const JsonEncoder.withIndent('  ').convert(data);
@@ -191,6 +70,116 @@ class DataExportService {
     );
   }
 
+  /// Import data from a JSON string into Hive storage.
+  /// Returns a summary map of imported counts.
+  Future<Map<String, int>> importFromJson(String jsonStr) async {
+    final data = json.decode(jsonStr) as Map<String, dynamic>;
+    final counts = <String, int>{};
+
+    await _importCollection<DayLog>(
+      data['dayLogs'] as List?,
+      _storage.dayLogsBox,
+      counts,
+      'dayLogs',
+      DayLog.fromJson,
+      (d) => d.id,
+    );
+    await _importCollection<WorkoutSession>(
+      data['workoutSessions'] as List?,
+      _storage.sessionsBox,
+      counts,
+      'workoutSessions',
+      WorkoutSession.fromJson,
+      (s) => s.id,
+    );
+    await _importCollection<RunLog>(
+      data['runLogs'] as List?,
+      _storage.runLogsBox,
+      counts,
+      'runLogs',
+      RunLog.fromJson,
+      (r) => r.id,
+    );
+    await _importCollection<SleepLog>(
+      data['sleepLogs'] as List?,
+      _storage.sleepLogsBox,
+      counts,
+      'sleepLogs',
+      SleepLog.fromJson,
+      (s) => s.id,
+    );
+    await _importCollection<BodyMetrics>(
+      data['bodyMetrics'] as List?,
+      _storage.bodyMetricsBox,
+      counts,
+      'bodyMetrics',
+      BodyMetrics.fromJson,
+      (m) => m.id,
+    );
+    await _importCollection<WorkoutRoutine>(
+      data['routines'] as List?,
+      _storage.routinesBox,
+      counts,
+      'routines',
+      WorkoutRoutine.fromJson,
+      (r) => r.id,
+    );
+
+    final profileData = data['profile'] as Map?;
+    if (profileData != null) {
+      final p = UserProfile.fromJson(Map<String, dynamic>.from(profileData));
+      await _storage.profileBox.put('current', p);
+    }
+
+    final activityLogsList = data['activityLogs'] as List?;
+    if (activityLogsList != null) {
+      var imported = 0;
+      for (final item in activityLogsList) {
+        final al = ActivityLog.fromJson(Map<String, dynamic>.from(item as Map));
+        if (al != null) {
+          await _storage.activityLogsBox.put(al.id, al);
+          imported++;
+        }
+      }
+      counts['activityLogs'] = imported;
+    }
+
+    await _importCollection<Achievement>(
+      data['achievements'] as List?,
+      _storage.achievementsBox,
+      counts,
+      'achievements',
+      Achievement.fromJson,
+      (a) => a.id,
+    );
+    await _importCollection<CoffeeLog>(
+      data['coffeeLogs'] as List?,
+      _storage.coffeeLogsBox,
+      counts,
+      'coffeeLogs',
+      CoffeeLog.fromJson,
+      (c) => c.id,
+    );
+
+    return counts;
+  }
+
+  Future<void> _importCollection<T>(
+    List? items,
+    Box<T> box,
+    Map<String, int> counts,
+    String key,
+    T Function(Map<String, dynamic>) fromJson,
+    String Function(T) getId,
+  ) async {
+    if (items == null) return;
+    for (final item in items) {
+      final obj = fromJson(Map<String, dynamic>.from(item as Map));
+      await box.put(getId(obj), obj);
+    }
+    counts[key] = items.length;
+  }
+
   /// Import data from a user-selected JSON file.
   /// Returns a summary map of counts or null if cancelled/failed.
   Future<Map<String, int>?> importFromFile() async {
@@ -203,210 +192,6 @@ class DataExportService {
 
     final file = File(result.files.single.path!);
     final jsonStr = await file.readAsString();
-    final data = json.decode(jsonStr) as Map<String, dynamic>;
-
-    final counts = <String, int>{};
-
-    // Day Logs
-    final dayLogsList = data['dayLogs'] as List?;
-    if (dayLogsList != null) {
-      for (final item in dayLogsList) {
-        final dl = DayLog(
-          id: item['id'],
-          date: DateTime.parse(item['date']),
-          activities: (item['activities'] as List)
-              .where((i) => (i as int) < ActivityType.values.length)
-              .map((i) => ActivityType.values[i as int])
-              .toList(),
-          steps: item['steps'] as int?,
-          walkDistanceKm: (item['walkDistanceKm'] as num?)?.toDouble(),
-        );
-        await _storage.dayLogsBox.put(dl.id, dl);
-      }
-      counts['dayLogs'] = dayLogsList.length;
-    }
-
-    // Workout Sessions
-    final sessionsList = data['workoutSessions'] as List?;
-    if (sessionsList != null) {
-      for (final item in sessionsList) {
-        final perfData = item['performance'] as Map?;
-        final perf = <String, List<WorkoutSet>>{};
-        if (perfData != null) {
-          for (final entry in perfData.entries) {
-            perf[entry.key] = (entry.value as List)
-                .map(
-                  (s) => WorkoutSet(
-                    weightLbs: (s['weightLbs'] as num).toDouble(),
-                    weightKg: (s['weightKg'] as num).toDouble(),
-                    reps: s['reps'] as int,
-                  ),
-                )
-                .toList();
-          }
-        }
-        final ws = WorkoutSession(
-          id: item['id'],
-          date: DateTime.parse(item['date']),
-          targetMuscleGroups: List<String>.from(
-            item['targetMuscleGroups'] ?? [],
-          ),
-          exerciseIds: List<String>.from(item['exerciseIds'] ?? []),
-          completed: item['completed'] ?? false,
-          performance: perf,
-        );
-        await _storage.sessionsBox.put(ws.id, ws);
-      }
-      counts['workoutSessions'] = sessionsList.length;
-    }
-
-    // Run Logs
-    final runLogsList = data['runLogs'] as List?;
-    if (runLogsList != null) {
-      for (final item in runLogsList) {
-        final rl = RunLog(
-          id: item['id'],
-          date: DateTime.parse(item['date']),
-          distanceKm: (item['distanceKm'] as num).toDouble(),
-          durationSeconds: item['durationSeconds'] as int,
-          elevationGain: item['elevationGain'] != null
-              ? (item['elevationGain'] as num).toDouble()
-              : null,
-          source: item['source'] ?? 'manual',
-          notes: item['notes'],
-        );
-        await _storage.runLogsBox.put(rl.id, rl);
-      }
-      counts['runLogs'] = runLogsList.length;
-    }
-
-    // Sleep Logs
-    final sleepLogsList = data['sleepLogs'] as List?;
-    if (sleepLogsList != null) {
-      for (final item in sleepLogsList) {
-        final sl = SleepLog(
-          id: item['id'],
-          date: DateTime.parse(item['date']),
-          bedtime: DateTime.parse(item['bedtime']),
-          wakeTime: DateTime.parse(item['wakeTime']),
-          avoidedScreentime: item['avoidedScreentime'] ?? false,
-          quality: item['quality'] ?? 5,
-          mood: item['mood'],
-          notes: item['notes'],
-        );
-        await _storage.sleepLogsBox.put(sl.id, sl);
-      }
-      counts['sleepLogs'] = sleepLogsList.length;
-    }
-
-    // Body Metrics
-    final bodyMetricsList = data['bodyMetrics'] as List?;
-    if (bodyMetricsList != null) {
-      for (final item in bodyMetricsList) {
-        final bm = BodyMetrics(
-          id: item['id'],
-          date: DateTime.parse(item['date']),
-          weight: (item['weight'] as num).toDouble(),
-          bodyFatPercentage:
-              (item['bodyFatPercentage'] as num?)?.toDouble() ?? 0,
-          basalMetabolicRate:
-              (item['basalMetabolicRate'] as num?)?.toDouble() ?? 0,
-          visceralFatLevel: (item['visceralFatLevel'] as num?)?.toDouble() ?? 0,
-          protein: (item['protein'] as num?)?.toDouble() ?? 0,
-          totalBodyWater: (item['totalBodyWater'] as num?)?.toDouble() ?? 0,
-          bodyFatMass: (item['bodyFatMass'] as num?)?.toDouble() ?? 0,
-          recommendedCalorieIntake:
-              (item['recommendedCalorieIntake'] as num?)?.toDouble() ?? 0,
-        );
-        await _storage.bodyMetricsBox.put(bm.id, bm);
-      }
-      counts['bodyMetrics'] = bodyMetricsList.length;
-    }
-
-    // Routines
-    final routinesList = data['routines'] as List?;
-    if (routinesList != null) {
-      for (final item in routinesList) {
-        final r = WorkoutRoutine(
-          id: item['id'],
-          name: item['name'],
-          exerciseIds: List<String>.from(item['exerciseIds'] ?? []),
-          color: item['color'] ?? 0xFF000000,
-          targetMuscles: List<String>.from(item['targetMuscles'] ?? []),
-        );
-        await _storage.routinesBox.put(r.id, r);
-      }
-      counts['routines'] = routinesList.length;
-    }
-
-    // Profile
-    final profileData = data['profile'] as Map?;
-    if (profileData != null) {
-      final p = UserProfile(
-        name: profileData['name'] ?? '',
-        age: profileData['age'] ?? 25,
-        height: (profileData['height'] as num?)?.toDouble() ?? 170.0,
-        weight: (profileData['weight'] as num?)?.toDouble() ?? 70.0,
-        gender: profileData['gender'] ?? 'Other',
-        birthDate: profileData['birthDate'] != null
-            ? DateTime.parse(profileData['birthDate'])
-            : null,
-        weeklyGoal: profileData['weeklyGoal'] ?? 3,
-        weightUnit: profileData['weightUnit'] ?? 'kg',
-      );
-      await _storage.profileBox.put('current', p);
-    }
-
-    // Activity Logs
-    final activityLogsList = data['activityLogs'] as List?;
-    if (activityLogsList != null) {
-      for (final item in activityLogsList) {
-        final typeIndex = item['type'] as int;
-        if (typeIndex >= ActivityType.values.length) continue;
-        final al = ActivityLog(
-          id: item['id'],
-          date: DateTime.parse(item['date']),
-          type: ActivityType.values[typeIndex],
-          durationMinutes: item['durationMinutes'] as int,
-          perceivedEffort: item['perceivedEffort'] ?? 5,
-          notes: item['notes'],
-        );
-        await _storage.activityLogsBox.put(al.id, al);
-      }
-      counts['activityLogs'] = activityLogsList.length;
-    }
-
-    // Coffee Logs
-    final coffeeLogsList = data['coffeeLogs'] as List?;
-    if (coffeeLogsList != null) {
-      for (final item in coffeeLogsList) {
-        final cl = CoffeeLog(
-          id: item['id'],
-          date: DateTime.parse(item['date']),
-          brand: item['brand'] ?? '',
-          coffeeType: item['coffeeType'] as String?,
-          origin: item['origin'],
-          roastLevel: item['roastLevel'] ?? 'Medium',
-          flavourNotes: List<String>.from(item['flavourNotes'] ?? []),
-          rating: item['rating'] ?? 3,
-          acidity: item['acidity'] ?? 3,
-          body: item['body'] ?? 3,
-          balance: item['balance'] ?? 3,
-          flavour: item['flavour'] ?? 3,
-          priceInr: (item['priceInr'] as num?)?.toDouble(),
-          weightGrams: item['weightGrams'] as int?,
-          storeName: item['storeName'],
-          purchaseUrl: item['purchaseUrl'],
-          notes: item['notes'],
-          roastDate: item['roastDate'] != null
-              ? DateTime.parse(item['roastDate'])
-              : null,
-        );
-        await _storage.coffeeLogsBox.put(cl.id, cl);
-      }
-      counts['coffeeLogs'] = coffeeLogsList.length;
-    }
-
-    return counts;
+    return importFromJson(jsonStr);
   }
 }

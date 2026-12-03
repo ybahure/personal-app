@@ -76,4 +76,28 @@ class ActivityLog extends HiveObject {
       notes: notes ?? this.notes,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'date': date.toIso8601String(),
+    'type': type.index,
+    'durationMinutes': durationMinutes,
+    'perceivedEffort': perceivedEffort,
+    'notes': notes,
+  };
+
+  static ActivityLog? fromJson(Map<String, dynamic> json) {
+    final typeIndex = (json['type'] as num).toInt();
+    if (typeIndex < 0 || typeIndex >= ActivityType.values.length) {
+      return null;
+    }
+    return ActivityLog(
+      id: json['id'] as String,
+      date: DateTime.parse(json['date'] as String),
+      type: ActivityType.values[typeIndex],
+      durationMinutes: (json['durationMinutes'] as num).toInt(),
+      perceivedEffort: (json['perceivedEffort'] as num?)?.toInt() ?? 5,
+      notes: json['notes'] as String?,
+    );
+  }
 }
