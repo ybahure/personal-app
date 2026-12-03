@@ -61,6 +61,7 @@ class _RunImportScreenState extends State<RunImportScreen> {
     final result = await _ocrService.processStravaScreenshot(file);
     if (result != null && mounted) {
       setState(() {
+        _selectedDate = result.date;
         _distanceController.text = result.distanceKm.toStringAsFixed(2);
         final totalMin = result.durationSeconds ~/ 60;
         final secs = result.durationSeconds % 60;

@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'dashboard/dashboard_screen.dart';
+import 'dashboard/run_import_screen.dart';
 import 'gym/gym_screen.dart';
 import 'profile/profile_screen.dart';
 import 'sleep/sleep_screen.dart';
@@ -14,6 +19,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+  StreamSubscription<List<SharedMediaFile>>? _intentSub;
 
   final _navigatorKeys = [
     GlobalKey<NavigatorState>(),
@@ -21,6 +27,54 @@ class _MainShellState extends State<MainShell> {
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _initSharingIntent();
+  }
+
+  void _initSharingIntent() {
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    try {
+      _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen(
+        _handleSharedMedia,
+        onError: (err) => debugPrint('[SharingIntent] stream error: $err'),
+      );
+      ReceiveSharingIntent.instance.getInitialMedia().then((files) {
+        if (files.isNotEmpty) {
+          _handleSharedMedia(files);
+        }
+      }).catchError((err) {
+        debugPrint('[SharingIntent] initial media error: $err');
+      });
+    } catch (e) {
+      debugPrint('[SharingIntent] init error: $e');
+    }
+  }
+
+  void _handleSharedMedia(List<SharedMediaFile> files) {
+    final imageFile = files.where(
+      (f) => f.type == SharedMediaType.image && f.path.isNotEmpty,
+    ).firstOrNull;
+    if (imageFile == null) return;
+
+    ReceiveSharingIntent.instance.reset();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => RunImportScreen(sharedImage: File(imageFile.path)),
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _intentSub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
