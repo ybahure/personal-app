@@ -8,6 +8,7 @@ import '../../providers/workout_provider.dart';
 import '../../core/theme/app_colors.dart';
 import 'routine_creator_screen.dart';
 import '../workout/workout_session_screen.dart';
+import '../workout/widgets/resume_workout_banner.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../../widgets/confirm_dialog.dart';
 import 'widgets/gym_fab.dart';
@@ -64,6 +65,9 @@ class _GymScreenState extends State<GymScreen> {
                 ),
               ),
             ),
+
+            // Resume unfinished workout banner (if draft exists)
+            const SliverToBoxAdapter(child: ResumeWorkoutBanner()),
 
             SliverToBoxAdapter(
               child: Padding(

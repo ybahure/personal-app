@@ -679,8 +679,20 @@ class WorkoutProvider extends ChangeNotifier {
         .length;
   }
 
+  int get cricketThisMonth {
+    final now = DateTime.now();
+    return _dayLogs
+        .where(
+          (d) =>
+              d.hasCricket &&
+              d.date.year == now.year &&
+              d.date.month == now.month,
+        )
+        .length;
+  }
+
   int get sportsThisMonth {
-    return footballThisMonth + ttThisMonth + badmintonThisMonth + hockeyThisMonth + tennisThisMonth + basketballThisMonth;
+    return footballThisMonth + ttThisMonth + badmintonThisMonth + hockeyThisMonth + tennisThisMonth + basketballThisMonth + cricketThisMonth;
   }
 
   // --- Steps & Walking Distance ---

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../models/exercise.dart';
 import '../models/day_log.dart';
@@ -115,9 +116,31 @@ class StorageService {
   }
 
   // --- Workout Sessions ---
+  static const String _workoutDraftKey = 'workout_draft';
+
   List<WorkoutSession> getAllSessions() => sessionsBox.values.toList();
 
   WorkoutSession? getSession(String id) => sessionsBox.get(id);
+
+  WorkoutSession? getWorkoutDraft() {
+    final raw = settingsBox.get(_workoutDraftKey) as String?;
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return WorkoutSession.fromJson(
+        Map<String, dynamic>.from(json.decode(raw) as Map),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveWorkoutDraft(WorkoutSession session) async {
+    await settingsBox.put(_workoutDraftKey, json.encode(session.toJson()));
+  }
+
+  Future<void> clearWorkoutDraft() async {
+    await settingsBox.delete(_workoutDraftKey);
+  }
 
   Future<void> saveSession(WorkoutSession session) async {
     await sessionsBox.put(session.id, session);

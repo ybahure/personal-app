@@ -15,6 +15,7 @@ import 'widgets/dashboard_fab.dart';
 import 'widgets/log_plank_dialog.dart';
 import 'widgets/log_pushups_dialog.dart';
 import '../workout/workout_session_screen.dart';
+import '../workout/widgets/resume_workout_banner.dart';
 import 'add_activity_log_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -68,6 +69,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
             ),
+
+            // Resume unfinished workout banner (if draft exists)
+            const SliverToBoxAdapter(child: ResumeWorkoutBanner()),
 
             // Stats Row (Streak Row)
             const SliverToBoxAdapter(child: DashboardStatsRow()),
@@ -179,6 +183,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           break;
                                         case ActivityType.basketball:
                                           color = AppColors.basketball;
+                                          break;
+                                        case ActivityType.cricket:
+                                          color = AppColors.cricket;
                                           break;
                                       }
                                       return Container(
@@ -321,13 +328,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label = 'Basketball';
                         color = AppColors.basketball;
                         break;
+                      case ActivityType.cricket:
+                        icon = Icons.sports_cricket;
+                        label = 'Cricket';
+                        color = AppColors.cricket;
+                        break;
                     }
                     // Look up activity log for detail subtitle
                     final activityLog = workout.getActivityLogForDate(day, type);
                     String? subtitle;
                     if (activityLog != null) {
                       subtitle = '${activityLog.formattedDuration} — RPE ${activityLog.perceivedEffort} (${activityLog.effortLabel})';
-                    } else if (type == ActivityType.swim || type == ActivityType.football || type == ActivityType.tt || type == ActivityType.badminton || type == ActivityType.hockey || type == ActivityType.tennis || type == ActivityType.basketball) {
+                    } else if (type == ActivityType.swim || type == ActivityType.football || type == ActivityType.tt || type == ActivityType.badminton || type == ActivityType.hockey || type == ActivityType.tennis || type == ActivityType.basketball || type == ActivityType.cricket) {
                       subtitle = 'No details recorded';
                     }
                     return Slidable(

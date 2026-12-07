@@ -22,6 +22,8 @@ enum ActivityType {
   tennis,
   @HiveField(8)
   basketball,
+  @HiveField(9)
+  cricket,
 }
 
 @HiveType(typeId: 2)
@@ -98,6 +100,7 @@ class DayLog extends HiveObject {
   bool get hasHockey => activities.contains(ActivityType.hockey);
   bool get hasTennis => activities.contains(ActivityType.tennis);
   bool get hasBasketball => activities.contains(ActivityType.basketball);
+  bool get hasCricket => activities.contains(ActivityType.cricket);
 
   /// Date key for calendar lookups (yyyy-MM-dd)
   String get dateKey =>

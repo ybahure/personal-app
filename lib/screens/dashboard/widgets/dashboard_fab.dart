@@ -341,6 +341,7 @@ class _DashboardFabState extends State<DashboardFab>
                   _buildSportTile(ctx, Icons.sports_hockey, 'Hockey', AppColors.hockey, ActivityType.hockey),
                   _buildSportTile(ctx, Icons.sports_tennis, 'Tennis / Racquetball', AppColors.tennis, ActivityType.tennis),
                   _buildSportTile(ctx, Icons.sports_basketball, 'Basketball', AppColors.basketball, ActivityType.basketball),
+                  _buildSportTile(ctx, Icons.sports_cricket, 'Cricket', AppColors.cricket, ActivityType.cricket),
                   const SizedBox(height: 16),
                 ],
               ),

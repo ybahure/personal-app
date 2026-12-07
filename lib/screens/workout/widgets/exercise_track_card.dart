@@ -27,6 +27,7 @@ class ExerciseTrackCard extends StatefulWidget {
 class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
   late List<WorkoutSet> _sets;
   final List<TextEditingController> _weightControllers = [];
+  final List<TextEditingController> _repsControllers = [];
   bool _controllersInitialized = false;
   bool _completed = false;
   String? _unitOverride;
@@ -53,6 +54,11 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
             ),
           ),
         );
+        _repsControllers.add(
+          TextEditingController(
+            text: setData.reps > 0 ? setData.reps.toString() : '',
+          ),
+        );
       }
       _controllersInitialized = true;
     }
@@ -61,6 +67,9 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
   @override
   void dispose() {
     for (final c in _weightControllers) {
+      c.dispose();
+    }
+    for (final c in _repsControllers) {
       c.dispose();
     }
     super.dispose();
@@ -144,6 +153,7 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                 0: FlexColumnWidth(1),
                 1: FlexColumnWidth(2),
                 2: FlexColumnWidth(2),
+                3: FixedColumnWidth(36),
               },
               children: [
                 TableRow(
@@ -172,6 +182,7 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                         textAlign: TextAlign.center,
                       ),
                     ),
+                    const SizedBox.shrink(),
                   ],
                 ),
                 ..._sets.asMap().entries.map((entry) {
@@ -284,43 +295,61 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                         ),
                         child: SizedBox(
                           height: 36,
-                          child: Builder(
-                            builder: (context) {
-                              final text = setData.reps > 0
-                                  ? setData.reps.toString()
-                                  : '';
-                              return TextField(
-                                controller: TextEditingController(text: text)
-                                  ..selection = TextSelection.fromPosition(
-                                    TextPosition(offset: text.length),
-                                  ),
-                                keyboardType: TextInputType.number,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                onChanged: (v) {
-                                  final val = int.tryParse(v) ?? 0;
-                                  setState(() {
-                                    _sets[setIndex] = WorkoutSet(
-                                      weightLbs: setData.weightLbs,
-                                      weightKg: setData.weightKg,
-                                      reps: val,
-                                    );
-                                  });
-                                  widget.onChanged(_sets);
-                                },
-                              );
+                          child: TextField(
+                            controller: _repsControllers[setIndex],
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium,
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onChanged: (v) {
+                              final val = int.tryParse(v) ?? 0;
+                              setState(() {
+                                _sets[setIndex] = WorkoutSet(
+                                  weightLbs: setData.weightLbs,
+                                  weightKg: setData.weightKg,
+                                  reps: val,
+                                );
+                              });
+                              widget.onChanged(_sets);
                             },
                           ),
                         ),
+                      ),
+                      SizedBox(
+                        height: 36,
+                        child: _sets.length > 1
+                            ? IconButton(
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                tooltip: 'Delete set',
+                                onPressed: () {
+                                  setState(() {
+                                    _sets.removeAt(setIndex);
+                                    _weightControllers[setIndex].dispose();
+                                    _weightControllers.removeAt(setIndex);
+                                    _repsControllers[setIndex].dispose();
+                                    _repsControllers.removeAt(setIndex);
+                                  });
+                                  widget.onChanged(_sets);
+                                },
+                              )
+                            : const SizedBox.shrink(),
                       ),
                     ],
                   );
@@ -334,6 +363,7 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                 setState(() {
                   _sets.add(WorkoutSet(weightLbs: 0, weightKg: 0, reps: 0));
                   _weightControllers.add(TextEditingController());
+                  _repsControllers.add(TextEditingController());
                 });
                 widget.onChanged(_sets);
               },

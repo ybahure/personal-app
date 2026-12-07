@@ -260,6 +260,20 @@ class AchievementProvider extends ChangeNotifier {
       description: 'Log 5 Basketball sessions',
       category: 'volume',
     ),
+    BadgeDefinition(
+      id: 'sport_cricket_first',
+      emoji: '🏏',
+      title: 'First Innings',
+      description: 'Log your first Cricket session',
+      category: 'volume',
+    ),
+    BadgeDefinition(
+      id: 'sport_cricket_5',
+      emoji: '🏆',
+      title: 'Century Maker',
+      description: 'Log 5 Cricket sessions',
+      category: 'volume',
+    ),
 
     // Plank
     BadgeDefinition(
@@ -565,6 +579,10 @@ class AchievementProvider extends ChangeNotifier {
     final basketballDays = dayLogs.where((d) => d.hasBasketball).toList();
     if (basketballDays.isNotEmpty) await _tryUnlock('sport_basketball_first');
     if (basketballDays.length >= 5) await _tryUnlock('sport_basketball_5');
+
+    final cricketDays = dayLogs.where((d) => d.hasCricket).toList();
+    if (cricketDays.isNotEmpty) await _tryUnlock('sport_cricket_first');
+    if (cricketDays.length >= 5) await _tryUnlock('sport_cricket_5');
 
     // --- Plank ---
     final plankDays = dayLogs.where((d) => (d.plankSeconds ?? 0) > 0).toList();

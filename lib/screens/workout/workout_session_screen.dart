@@ -7,6 +7,7 @@ import '../../models/workout_routine.dart';
 import '../../models/workout_session.dart';
 import '../../providers/exercise_provider.dart';
 import '../../providers/workout_provider.dart';
+import '../../services/storage_service.dart';
 import '../../core/theme/app_colors.dart';
 import 'widgets/muscle_group_selector.dart';
 import 'widgets/exercise_selector.dart';
@@ -15,11 +16,13 @@ import 'widgets/exercise_track_card.dart';
 class WorkoutSessionScreen extends StatefulWidget {
   final List<String>? initialExercises;
   final WorkoutSession? existingSession;
+  final WorkoutSession? draftSession;
 
   const WorkoutSessionScreen({
     super.key,
     this.initialExercises,
     this.existingSession,
+    this.draftSession,
   });
 
   @override
@@ -32,6 +35,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   final List<Exercise> _selectedExercises = [];
   WorkoutSession? _session;
   final Map<String, List<WorkoutSet>> _performanceData = {};
+  bool _checkedDraft = false;
 
 
   static const _muscleGroups = [
@@ -54,6 +58,9 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       _session = widget.existingSession;
       _step = 2; // Directly to tracking
       // Muscle groups and exercises will be loaded in didChangeDependencies
+    } else if (widget.draftSession != null) {
+      _session = widget.draftSession;
+      _step = 2;
     } else if (widget.initialExercises != null &&
         widget.initialExercises!.isNotEmpty) {
       _step = 2; // Skip directly to tracking
@@ -63,17 +70,20 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.existingSession != null && _selectedExercises.isEmpty) {
+    final sourceSession = widget.existingSession ?? widget.draftSession;
+    if (sourceSession != null && _selectedExercises.isEmpty) {
       final provider = context.read<ExerciseProvider>();
       final all = provider.allExercises;
-      for (var id in widget.existingSession!.exerciseIds) {
+      for (var id in sourceSession.exerciseIds) {
         try {
           final ex = all.firstWhere((e) => e.id == id);
           _selectedExercises.add(ex);
         } catch (_) {}
       }
-      _selectedMuscleGroups.addAll(widget.existingSession!.targetMuscleGroups);
-      _performanceData.addAll(widget.existingSession!.performance);
+      _selectedMuscleGroups.addAll(sourceSession.targetMuscleGroups);
+      for (final entry in sourceSession.performance.entries) {
+        _performanceData[entry.key] = List<WorkoutSet>.from(entry.value);
+      }
     } else if (widget.initialExercises != null && _selectedExercises.isEmpty) {
       final provider = context.read<ExerciseProvider>();
       final all = provider.allExercises;
@@ -86,7 +96,73 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       if (_selectedExercises.isNotEmpty) {
         _createSession();
       }
+    } else if (!_checkedDraft &&
+        widget.existingSession == null &&
+        widget.draftSession == null &&
+        (widget.initialExercises == null || widget.initialExercises!.isEmpty)) {
+      _checkedDraft = true;
+      final draft = StorageService.instance.getWorkoutDraft();
+      if (draft != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _promptResumeDraft(draft);
+        });
+      }
     }
+  }
+
+  Future<void> _promptResumeDraft(WorkoutSession draft) async {
+    final resume = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Resume Workout?'),
+        content: Text(
+          'You have an unfinished workout with ${draft.exerciseIds.length} exercise(s). Would you like to continue where you left off?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Start Fresh'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Resume'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (resume == true) {
+      final all = context.read<ExerciseProvider>().allExercises;
+      setState(() {
+        _session = draft;
+        _selectedMuscleGroups
+          ..clear()
+          ..addAll(draft.targetMuscleGroups);
+        _selectedExercises.clear();
+        for (final id in draft.exerciseIds) {
+          try {
+            _selectedExercises.add(all.firstWhere((e) => e.id == id));
+          } catch (_) {}
+        }
+        _performanceData.clear();
+        for (final entry in draft.performance.entries) {
+          _performanceData[entry.key] = List<WorkoutSet>.from(entry.value);
+        }
+        _step = 2;
+      });
+    } else if (resume == false) {
+      await StorageService.instance.clearWorkoutDraft();
+    }
+  }
+
+  void _saveDraft() {
+    if (widget.existingSession != null || _session == null) return;
+    final draft = _session!.copyWith(
+      exerciseIds: _selectedExercises.map((e) => e.id).toList(),
+      performance: Map<String, List<WorkoutSet>>.from(_performanceData),
+    );
+    _session = draft;
+    StorageService.instance.saveWorkoutDraft(draft);
   }
 
   @override
@@ -188,6 +264,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       targetMuscleGroups: muscleGroups,
       exerciseIds: _selectedExercises.map((e) => e.id).toList(),
     );
+    _saveDraft();
   }
 
   // --- Step 3: Track Workout ---
@@ -218,6 +295,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                   );
                 }
               });
+              _saveDraft();
             },
             itemBuilder: (context, index) {
               // "Add exercise" card at the end
@@ -234,6 +312,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                     [WorkoutSet(weightLbs: 0, weightKg: 0, reps: 0)],
                 onChanged: (sets) {
                   _performanceData[exercise.id] = sets;
+                  _saveDraft();
                 },
               );
             },
@@ -320,6 +399,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
               );
             }
           });
+          _saveDraft();
         },
       ),
     );
@@ -347,6 +427,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         completedSession,
         exerciseProvider,
       );
+      await StorageService.instance.clearWorkoutDraft();
     }
 
     if (mounted) {
