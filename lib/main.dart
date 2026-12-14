@@ -20,6 +20,7 @@ import 'providers/profile_provider.dart';
 import 'providers/sleep_provider.dart';
 import 'providers/achievement_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/coffee_provider.dart';
 import 'screens/main_shell.dart';
 
 void main() async {
@@ -59,6 +60,7 @@ void main() async {
     final sleepProvider = SleepProvider(storage);
     final workoutProvider = WorkoutProvider(storage);
     final achievementProvider = AchievementProvider(storage);
+    final coffeeProvider = CoffeeProvider(storage);
 
     // Cross-link providers for coordinated notification rescheduling
     sleepProvider.setWorkoutProvider(workoutProvider);
@@ -67,6 +69,7 @@ void main() async {
     // Link achievement provider
     sleepProvider.setAchievementProvider(achievementProvider);
     workoutProvider.setAchievementProvider(achievementProvider);
+    coffeeProvider.setAchievementProvider(achievementProvider);
 
     // Schedule notifications based on current data
     notificationService.rescheduleNotifications(
@@ -80,6 +83,7 @@ void main() async {
       sleepLogs: sleepProvider.logs,
       runLogs: workoutProvider.runLogs,
       activityLogs: workoutProvider.activityLogs,
+      coffeeLogs: coffeeProvider.logs,
     );
 
     // Auth service
@@ -116,6 +120,7 @@ void main() async {
           ChangeNotifierProvider.value(value: sleepProvider),
           ChangeNotifierProvider.value(value: achievementProvider),
           ChangeNotifierProvider(create: (_) => AuthProvider(authService)),
+          ChangeNotifierProvider.value(value: coffeeProvider),
         ],
         child: const FitPrintApp(),
       ),
@@ -152,8 +157,8 @@ class FitPrintApp extends StatelessWidget {
         return MaterialApp(
           title: 'FitPrint',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          theme: AppTheme.lightTheme(themeProvider.accentColor),
+          darkTheme: AppTheme.darkTheme(themeProvider.accentColor),
           themeMode: themeProvider.themeMode,
           home: const MainShell(),
           navigatorObservers: [

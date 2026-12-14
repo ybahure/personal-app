@@ -39,6 +39,14 @@ class _AddActivityLogScreenState extends State<AddActivityLogScreen> {
         return 'Table Tennis';
       case ActivityType.badminton:
         return 'Badminton';
+      case ActivityType.hockey:
+        return 'Hockey';
+      case ActivityType.tennis:
+        return 'Tennis / Racquetball';
+      case ActivityType.basketball:
+        return 'Basketball';
+      case ActivityType.cricket:
+        return 'Cricket';
       default:
         return 'Activity';
     }
@@ -54,6 +62,14 @@ class _AddActivityLogScreenState extends State<AddActivityLogScreen> {
         return Icons.sports_tennis;
       case ActivityType.badminton:
         return Icons.sports_tennis;
+      case ActivityType.hockey:
+        return Icons.sports_hockey;
+      case ActivityType.tennis:
+        return Icons.sports_tennis;
+      case ActivityType.basketball:
+        return Icons.sports_basketball;
+      case ActivityType.cricket:
+        return Icons.sports_cricket;
       default:
         return Icons.sports;
     }
@@ -69,6 +85,14 @@ class _AddActivityLogScreenState extends State<AddActivityLogScreen> {
         return AppColors.tt;
       case ActivityType.badminton:
         return AppColors.badminton;
+      case ActivityType.hockey:
+        return AppColors.hockey;
+      case ActivityType.tennis:
+        return AppColors.tennis;
+      case ActivityType.basketball:
+        return AppColors.basketball;
+      case ActivityType.cricket:
+        return AppColors.cricket;
       default:
         return AppColors.swim;
     }

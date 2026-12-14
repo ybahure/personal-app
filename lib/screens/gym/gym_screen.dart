@@ -6,8 +6,10 @@ import '../../models/workout_routine.dart';
 import '../../models/workout_session.dart';
 import '../../providers/workout_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_sizes.dart';
 import 'routine_creator_screen.dart';
 import '../workout/workout_session_screen.dart';
+import '../workout/widgets/resume_workout_banner.dart';
 import '../exercises/exercise_library_screen.dart';
 import '../../widgets/confirm_dialog.dart';
 import 'widgets/gym_fab.dart';
@@ -50,7 +52,7 @@ class _GymScreenState extends State<GymScreen> {
                       children: [
                         Text(
                           'Gym & Routines',
-                          style: theme.textTheme.headlineMedium,
+                          style: theme.textTheme.headlineLarge,
                         ),
                         Text(
                           'Manage your training',
@@ -60,10 +62,24 @@ class _GymScreenState extends State<GymScreen> {
                         ),
                       ],
                     ),
+                    FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const ExerciseLibraryScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.menu_book_rounded, size: 18),
+                      label: const Text('Exercises'),
+                    ),
                   ],
                 ),
               ),
             ),
+
+            // Resume unfinished workout banner (if draft exists)
+            const SliverToBoxAdapter(child: ResumeWorkoutBanner()),
 
             SliverToBoxAdapter(
               child: Padding(
@@ -250,7 +266,9 @@ class _GymScreenState extends State<GymScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 80)),
+            const SliverToBoxAdapter(
+              child: SizedBox(height: AppSizes.floatingBarClearance),
+            ),
           ],
         ),
       ),

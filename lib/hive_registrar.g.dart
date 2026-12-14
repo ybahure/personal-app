@@ -9,7 +9,6 @@ import 'package:fitprint/models/body_metrics.dart';
 import 'package:fitprint/models/day_log.dart';
 import 'package:fitprint/models/exercise.dart';
 import 'package:fitprint/models/run_log.dart';
-import 'package:fitprint/models/sleep_log.dart';
 import 'package:fitprint/models/user_profile.dart';
 import 'package:fitprint/models/weight_entry.dart';
 import 'package:fitprint/models/workout_routine.dart';
@@ -25,7 +24,6 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(ExerciseAdapter());
     registerAdapter(ExerciseHistoryEntryAdapter());
     registerAdapter(RunLogAdapter());
-    registerAdapter(SleepLogAdapter());
     registerAdapter(UserProfileAdapter());
     registerAdapter(WeightEntryAdapter());
     registerAdapter(WorkoutRoutineAdapter());
@@ -44,7 +42,6 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(ExerciseAdapter());
     registerAdapter(ExerciseHistoryEntryAdapter());
     registerAdapter(RunLogAdapter());
-    registerAdapter(SleepLogAdapter());
     registerAdapter(UserProfileAdapter());
     registerAdapter(WeightEntryAdapter());
     registerAdapter(WorkoutRoutineAdapter());

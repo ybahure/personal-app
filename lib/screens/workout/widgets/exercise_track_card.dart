@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../models/exercise.dart';
 import '../../../models/workout_session.dart';
@@ -25,7 +26,11 @@ class ExerciseTrackCard extends StatefulWidget {
 
 class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
   late List<WorkoutSet> _sets;
+  final List<TextEditingController> _weightControllers = [];
+  final List<TextEditingController> _repsControllers = [];
+  bool _controllersInitialized = false;
   bool _completed = false;
+  String? _unitOverride;
 
   @override
   void initState() {
@@ -33,9 +38,52 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
     _sets = List<WorkoutSet>.from(widget.initialSets);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_controllersInitialized) {
+      final unit =
+          _unitOverride ??
+          context.read<ProfileProvider>().profile?.weightUnit ??
+          'kg';
+      for (final setData in _sets) {
+        _weightControllers.add(
+          TextEditingController(
+            text: _formatWeight(
+              unit == 'lbs' ? setData.weightLbs : setData.weightKg,
+            ),
+          ),
+        );
+        _repsControllers.add(
+          TextEditingController(
+            text: setData.reps > 0 ? setData.reps.toString() : '',
+          ),
+        );
+      }
+      _controllersInitialized = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _weightControllers) {
+      c.dispose();
+    }
+    for (final c in _repsControllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
   String _capitalize(String text) {
     if (text.isEmpty) return text;
     return text[0].toUpperCase() + text.substring(1);
+  }
+
+  String _formatWeight(double value) {
+    if (value <= 0) return '';
+    if (value % 1 == 0) return value.toInt().toString();
+    return double.parse(value.toStringAsFixed(2)).toString();
   }
 
   @override
@@ -105,6 +153,7 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                 0: FlexColumnWidth(1),
                 1: FlexColumnWidth(2),
                 2: FlexColumnWidth(2),
+                3: FixedColumnWidth(36),
               },
               children: [
                 TableRow(
@@ -133,13 +182,14 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                         textAlign: TextAlign.center,
                       ),
                     ),
+                    const SizedBox.shrink(),
                   ],
                 ),
                 ..._sets.asMap().entries.map((entry) {
                   final setIndex = entry.key;
                   final setData = entry.value;
                   final profile = context.watch<ProfileProvider>().profile;
-                  final unit = profile?.weightUnit ?? 'kg';
+                  final unit = _unitOverride ?? profile?.weightUnit ?? 'kg';
 
                   return TableRow(
                     children: [
@@ -160,80 +210,79 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                           children: [
                             SizedBox(
                               height: 36,
-                              child: Builder(
-                                builder: (context) {
-                                  final text = unit == 'lbs'
-                                      ? (setData.weightLbs > 0
-                                            ? (setData.weightLbs % 1 == 0
-                                                  ? setData.weightLbs
-                                                        .toInt()
-                                                        .toString()
-                                                  : setData.weightLbs
-                                                        .toString())
-                                            : '')
-                                      : (setData.weightKg > 0
-                                            ? (setData.weightKg % 1 == 0
-                                                  ? setData.weightKg
-                                                        .toInt()
-                                                        .toString()
-                                                  : setData.weightKg.toString())
-                                            : '');
-                                  return TextField(
-                                    controller:
-                                        TextEditingController(text: text)
-                                          ..selection =
-                                              TextSelection.fromPosition(
-                                                TextPosition(
-                                                  offset: text.length,
-                                                ),
-                                              ),
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyMedium,
-                                    decoration: InputDecoration(
-                                      hintText: unit,
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
-                                          ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
+                              child: TextField(
+                                controller: _weightControllers[setIndex],
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
                                     ),
-                                    onChanged: (v) {
-                                      final val = double.tryParse(v) ?? 0;
-                                      double lbs, kg;
-                                      if (unit == 'lbs') {
-                                        lbs = val;
-                                        kg = val / 2.20462;
-                                      } else {
-                                        kg = val;
-                                        lbs = val * 2.20462;
-                                      }
-                                      setState(() {
-                                        _sets[setIndex] = WorkoutSet(
-                                          weightLbs: lbs,
-                                          weightKg: kg,
-                                          reps: setData.reps,
-                                        );
-                                      });
-                                      widget.onChanged(_sets);
-                                    },
-                                  );
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'^\d*\.?\d*'),
+                                  ),
+                                ],
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium,
+                                decoration: InputDecoration(
+                                  hintText: unit,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                                onChanged: (v) {
+                                  final val = double.tryParse(v) ?? 0;
+                                  double lbs, kg;
+                                  if (unit == 'lbs') {
+                                    lbs = val;
+                                    kg = val / 2.20462;
+                                  } else {
+                                    kg = val;
+                                    lbs = val * 2.20462;
+                                  }
+                                  setState(() {
+                                    _sets[setIndex] = WorkoutSet(
+                                      weightLbs: lbs,
+                                      weightKg: kg,
+                                      reps: setData.reps,
+                                    );
+                                  });
+                                  widget.onChanged(_sets);
                                 },
                               ),
                             ),
-                            Text(
-                              unit == 'lbs'
-                                  ? '${setData.weightKg.toStringAsFixed(1)} kg'
-                                  : '${setData.weightLbs.toStringAsFixed(1)} lbs',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontSize: 9,
-                                color: theme.colorScheme.onSurfaceVariant,
+                            InkWell(
+                              borderRadius: BorderRadius.circular(4),
+                              onTap: () {
+                                final newUnit = unit == 'lbs' ? 'kg' : 'lbs';
+                                setState(() {
+                                  _unitOverride = newUnit;
+                                  for (var i = 0; i < _sets.length; i++) {
+                                    _weightControllers[i].text = _formatWeight(
+                                      newUnit == 'lbs'
+                                          ? _sets[i].weightLbs
+                                          : _sets[i].weightKg,
+                                    );
+                                  }
+                                });
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                child: Text(
+                                  unit == 'lbs'
+                                      ? '${setData.weightKg.toStringAsFixed(1)} kg'
+                                      : '${setData.weightLbs.toStringAsFixed(1)} lbs',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontSize: 9,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -246,43 +295,61 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
                         ),
                         child: SizedBox(
                           height: 36,
-                          child: Builder(
-                            builder: (context) {
-                              final text = setData.reps > 0
-                                  ? setData.reps.toString()
-                                  : '';
-                              return TextField(
-                                controller: TextEditingController(text: text)
-                                  ..selection = TextSelection.fromPosition(
-                                    TextPosition(offset: text.length),
-                                  ),
-                                keyboardType: TextInputType.number,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                onChanged: (v) {
-                                  final val = int.tryParse(v) ?? 0;
-                                  setState(() {
-                                    _sets[setIndex] = WorkoutSet(
-                                      weightLbs: setData.weightLbs,
-                                      weightKg: setData.weightKg,
-                                      reps: val,
-                                    );
-                                  });
-                                  widget.onChanged(_sets);
-                                },
-                              );
+                          child: TextField(
+                            controller: _repsControllers[setIndex],
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium,
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onChanged: (v) {
+                              final val = int.tryParse(v) ?? 0;
+                              setState(() {
+                                _sets[setIndex] = WorkoutSet(
+                                  weightLbs: setData.weightLbs,
+                                  weightKg: setData.weightKg,
+                                  reps: val,
+                                );
+                              });
+                              widget.onChanged(_sets);
                             },
                           ),
                         ),
+                      ),
+                      SizedBox(
+                        height: 36,
+                        child: _sets.length > 1
+                            ? IconButton(
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                tooltip: 'Delete set',
+                                onPressed: () {
+                                  setState(() {
+                                    _sets.removeAt(setIndex);
+                                    _weightControllers[setIndex].dispose();
+                                    _weightControllers.removeAt(setIndex);
+                                    _repsControllers[setIndex].dispose();
+                                    _repsControllers.removeAt(setIndex);
+                                  });
+                                  widget.onChanged(_sets);
+                                },
+                              )
+                            : const SizedBox.shrink(),
                       ),
                     ],
                   );
@@ -293,10 +360,11 @@ class _ExerciseTrackCardState extends State<ExerciseTrackCard> {
             const SizedBox(height: 8),
             TextButton.icon(
               onPressed: () {
-                setState(
-                  () =>
-                      _sets.add(WorkoutSet(weightLbs: 0, weightKg: 0, reps: 0)),
-                );
+                setState(() {
+                  _sets.add(WorkoutSet(weightLbs: 0, weightKg: 0, reps: 0));
+                  _weightControllers.add(TextEditingController());
+                  _repsControllers.add(TextEditingController());
+                });
                 widget.onChanged(_sets);
               },
               icon: const Icon(Icons.add, size: 16),

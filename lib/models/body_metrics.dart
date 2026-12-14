@@ -93,4 +93,37 @@ class BodyMetrics extends HiveObject {
           recommendedCalorieIntake ?? this.recommendedCalorieIntake,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'date': date.toIso8601String(),
+    'weight': weight,
+    'bodyFatPercentage': bodyFatPercentage,
+    'bmi': bmi,
+    'bodyFatMass': bodyFatMass,
+    'totalBodyWater': totalBodyWater,
+    'protein': protein,
+    'minerals': minerals,
+    'visceralFatLevel': visceralFatLevel,
+    'basalMetabolicRate': basalMetabolicRate,
+    'waistHipRatio': waistHipRatio,
+    'recommendedCalorieIntake': recommendedCalorieIntake,
+  };
+
+  factory BodyMetrics.fromJson(Map<String, dynamic> json) => BodyMetrics(
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    weight: (json['weight'] as num).toDouble(),
+    bodyFatPercentage: (json['bodyFatPercentage'] as num?)?.toDouble() ?? 0,
+    bmi: (json['bmi'] as num?)?.toDouble() ?? 0,
+    bodyFatMass: (json['bodyFatMass'] as num?)?.toDouble() ?? 0,
+    totalBodyWater: (json['totalBodyWater'] as num?)?.toDouble() ?? 0,
+    protein: (json['protein'] as num?)?.toDouble() ?? 0,
+    minerals: (json['minerals'] as num?)?.toDouble() ?? 0,
+    visceralFatLevel: (json['visceralFatLevel'] as num?)?.toDouble() ?? 0,
+    basalMetabolicRate: (json['basalMetabolicRate'] as num?)?.toDouble() ?? 0,
+    waistHipRatio: (json['waistHipRatio'] as num?)?.toDouble() ?? 0,
+    recommendedCalorieIntake:
+        (json['recommendedCalorieIntake'] as num?)?.toDouble() ?? 0,
+  );
 }

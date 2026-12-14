@@ -16,6 +16,14 @@ enum ActivityType {
   tt,
   @HiveField(5)
   badminton,
+  @HiveField(6)
+  hockey,
+  @HiveField(7)
+  tennis,
+  @HiveField(8)
+  basketball,
+  @HiveField(9)
+  cricket,
 }
 
 @HiveType(typeId: 2)
@@ -89,8 +97,41 @@ class DayLog extends HiveObject {
   bool get hasFootball => activities.contains(ActivityType.football);
   bool get hasTT => activities.contains(ActivityType.tt);
   bool get hasBadminton => activities.contains(ActivityType.badminton);
+  bool get hasHockey => activities.contains(ActivityType.hockey);
+  bool get hasTennis => activities.contains(ActivityType.tennis);
+  bool get hasBasketball => activities.contains(ActivityType.basketball);
+  bool get hasCricket => activities.contains(ActivityType.cricket);
 
   /// Date key for calendar lookups (yyyy-MM-dd)
   String get dateKey =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'dateKey': dateKey,
+    'date': date.toIso8601String(),
+    'activities': activities.map((a) => a.index).toList(),
+    if (sessionId != null) 'sessionId': sessionId,
+    if (runLogId != null) 'runLogId': runLogId,
+    if (steps != null) 'steps': steps,
+    if (walkDistanceKm != null) 'walkDistanceKm': walkDistanceKm,
+    if (plankSeconds != null) 'plankSeconds': plankSeconds,
+    if (pushupsCount != null) 'pushupsCount': pushupsCount,
+  };
+
+  factory DayLog.fromJson(Map<String, dynamic> json) => DayLog(
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    activities: (json['activities'] as List? ?? [])
+        .whereType<int>()
+        .where((i) => i >= 0 && i < ActivityType.values.length)
+        .map((i) => ActivityType.values[i])
+        .toList(),
+    sessionId: json['sessionId'] as String?,
+    runLogId: json['runLogId'] as String?,
+    steps: (json['steps'] as num?)?.toInt(),
+    walkDistanceKm: (json['walkDistanceKm'] as num?)?.toDouble(),
+    plankSeconds: (json['plankSeconds'] as num?)?.toInt(),
+    pushupsCount: (json['pushupsCount'] as num?)?.toInt(),
+  );
 }

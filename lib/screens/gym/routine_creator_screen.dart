@@ -7,6 +7,7 @@ import '../../models/exercise.dart';
 import '../../models/workout_routine.dart';
 import '../../providers/exercise_provider.dart';
 import '../../providers/workout_provider.dart';
+import '../../services/exercise_api_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../exercises/exercise_detail_screen.dart';
 
@@ -253,9 +254,10 @@ class _RoutineCreatorScreenState extends State<RoutineCreatorScreen> {
 
     // Filter Logic
     final filteredExercises = allExercises.where((exercise) {
-      final matchesSearch =
-          _searchQuery.isEmpty ||
-          exercise.name.toLowerCase().contains(_searchQuery.toLowerCase());
+      final matchesSearch = ExerciseApiService.matchesNameQuery(
+        exercise.name,
+        _searchQuery,
+      );
 
       final matchesMuscle =
           _selectedMuscleFilter.isEmpty ||

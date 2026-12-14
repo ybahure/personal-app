@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../models/exercise.dart';
 import '../models/day_log.dart';
@@ -10,6 +11,7 @@ import '../models/workout_routine.dart';
 import '../models/sleep_log.dart';
 import '../models/achievement.dart';
 import '../models/activity_log.dart';
+import '../models/coffee_log.dart';
 
 class StorageService {
   static late StorageService instance;
@@ -26,6 +28,7 @@ class StorageService {
   static const String _sleepLogsBox = 'sleepLogs';
   static const String _achievementsBox = 'achievements';
   static const String _activityLogsBox = 'activityLogs';
+  static const String _coffeeLogsBox = 'coffeeLogs';
 
   late Box<Exercise> exercisesBox;
   late Box<DayLog> dayLogsBox;
@@ -39,6 +42,7 @@ class StorageService {
   late Box<SleepLog> sleepLogsBox;
   late Box<Achievement> achievementsBox;
   late Box<ActivityLog> activityLogsBox;
+  late Box<CoffeeLog> coffeeLogsBox;
 
   Future<void> init() async {
     await Hive.initFlutter();
@@ -58,6 +62,7 @@ class StorageService {
     Hive.registerAdapter(SleepLogAdapter());
     Hive.registerAdapter(AchievementAdapter());
     Hive.registerAdapter(ActivityLogAdapter());
+    Hive.registerAdapter(CoffeeLogAdapter());
 
     // Open boxes
     exercisesBox = await Hive.openBox<Exercise>(_exercisesBox);
@@ -72,6 +77,7 @@ class StorageService {
     sleepLogsBox = await Hive.openBox<SleepLog>(_sleepLogsBox);
     achievementsBox = await Hive.openBox<Achievement>(_achievementsBox);
     activityLogsBox = await Hive.openBox<ActivityLog>(_activityLogsBox);
+    coffeeLogsBox = await Hive.openBox<CoffeeLog>(_coffeeLogsBox);
   }
 
   // --- Exercises ---
@@ -110,9 +116,31 @@ class StorageService {
   }
 
   // --- Workout Sessions ---
+  static const String _workoutDraftKey = 'workout_draft';
+
   List<WorkoutSession> getAllSessions() => sessionsBox.values.toList();
 
   WorkoutSession? getSession(String id) => sessionsBox.get(id);
+
+  WorkoutSession? getWorkoutDraft() {
+    final raw = settingsBox.get(_workoutDraftKey) as String?;
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return WorkoutSession.fromJson(
+        Map<String, dynamic>.from(json.decode(raw) as Map),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveWorkoutDraft(WorkoutSession session) async {
+    await settingsBox.put(_workoutDraftKey, json.encode(session.toJson()));
+  }
+
+  Future<void> clearWorkoutDraft() async {
+    await settingsBox.delete(_workoutDraftKey);
+  }
 
   Future<void> saveSession(WorkoutSession session) async {
     await sessionsBox.put(session.id, session);
@@ -180,10 +208,16 @@ class StorageService {
   }
 
   // --- Settings ---
-  bool get isDarkMode => settingsBox.get('isDarkMode', defaultValue: false);
+  bool get isDarkMode => settingsBox.get('isDarkMode', defaultValue: true);
 
   Future<void> setDarkMode(bool value) async {
     await settingsBox.put('isDarkMode', value);
+  }
+
+  int? get accentColorValue => settingsBox.get('accentColorValue') as int?;
+
+  Future<void> setAccentColorValue(int value) async {
+    await settingsBox.put('accentColorValue', value);
   }
 
   // --- Workout Routines ---
@@ -231,5 +265,34 @@ class StorageService {
 
   Future<void> deleteActivityLog(String id) async {
     await activityLogsBox.delete(id);
+  }
+
+  // --- Coffee Logs ---
+  List<CoffeeLog> getAllCoffeeLogs() {
+    return coffeeLogsBox.values.toList()
+      ..sort((a, b) => b.date.compareTo(a.date)); // Newest first
+  }
+
+  Future<void> saveCoffeeLog(CoffeeLog log) async {
+    await coffeeLogsBox.put(log.id, log);
+  }
+
+  Future<void> deleteCoffeeLog(String id) async {
+    await coffeeLogsBox.delete(id);
+  }
+
+  // --- Custom Flavour Notes ---
+  static const String _customFlavourNotesKey = 'customFlavourNotes';
+
+  List<String> getCustomFlavourNotes() {
+    final list = settingsBox.get(_customFlavourNotesKey);
+    if (list is List) {
+      return list.map((e) => e.toString()).toList();
+    }
+    return [];
+  }
+
+  Future<void> saveCustomFlavourNotes(List<String> notes) async {
+    await settingsBox.put(_customFlavourNotesKey, notes);
   }
 }

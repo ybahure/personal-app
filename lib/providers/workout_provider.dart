@@ -643,8 +643,56 @@ class WorkoutProvider extends ChangeNotifier {
         .length;
   }
 
+  int get hockeyThisMonth {
+    final now = DateTime.now();
+    return _dayLogs
+        .where(
+          (d) =>
+              d.hasHockey &&
+              d.date.year == now.year &&
+              d.date.month == now.month,
+        )
+        .length;
+  }
+
+  int get tennisThisMonth {
+    final now = DateTime.now();
+    return _dayLogs
+        .where(
+          (d) =>
+              d.hasTennis &&
+              d.date.year == now.year &&
+              d.date.month == now.month,
+        )
+        .length;
+  }
+
+  int get basketballThisMonth {
+    final now = DateTime.now();
+    return _dayLogs
+        .where(
+          (d) =>
+              d.hasBasketball &&
+              d.date.year == now.year &&
+              d.date.month == now.month,
+        )
+        .length;
+  }
+
+  int get cricketThisMonth {
+    final now = DateTime.now();
+    return _dayLogs
+        .where(
+          (d) =>
+              d.hasCricket &&
+              d.date.year == now.year &&
+              d.date.month == now.month,
+        )
+        .length;
+  }
+
   int get sportsThisMonth {
-    return footballThisMonth + ttThisMonth + badmintonThisMonth;
+    return footballThisMonth + ttThisMonth + badmintonThisMonth + hockeyThisMonth + tennisThisMonth + basketballThisMonth + cricketThisMonth;
   }
 
   // --- Steps & Walking Distance ---
@@ -866,4 +914,25 @@ class WorkoutProvider extends ChangeNotifier {
     }
     return result;
   }
+
+  /// Get all recorded plank entries with seconds > 0, sorted chronologically from first activity.
+  List<({DateTime date, int seconds})> allPlankEntries() {
+    final entries = _dayLogs
+        .where((d) => (d.plankSeconds ?? 0) > 0)
+        .map((d) => (date: d.date, seconds: d.plankSeconds!))
+        .toList();
+    entries.sort((a, b) => a.date.compareTo(b.date));
+    return entries;
+  }
+
+  /// Get all recorded pushup entries with count > 0, sorted chronologically from first activity.
+  List<({DateTime date, int count})> allPushupEntries() {
+    final entries = _dayLogs
+        .where((d) => (d.pushupsCount ?? 0) > 0)
+        .map((d) => (date: d.date, count: d.pushupsCount!))
+        .toList();
+    entries.sort((a, b) => a.date.compareTo(b.date));
+    return entries;
+  }
 }
+

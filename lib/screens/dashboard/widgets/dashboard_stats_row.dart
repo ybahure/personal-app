@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../providers/workout_provider.dart';
 
 class DashboardStatsRow extends StatelessWidget {
@@ -12,32 +13,27 @@ class DashboardStatsRow extends StatelessWidget {
     final workout = context.watch<WorkoutProvider>();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
         children: [
           _buildStatCard(
             theme,
-            'Total\nWorkouts',
+            'Total Workouts',
             '${workout.totalGymDays}',
-            Icons.fitness_center,
+            Icons.fitness_center_rounded,
+            AppColors.gym,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           _buildStatCard(
             theme,
-            'Current\nStreak',
-            '${workout.currentStreak}',
-            Icons.local_fire_department,
-          ),
-          const SizedBox(width: 8),
-          _buildStatCard(
-            theme,
-            'Best\nStreak',
-            '${workout.bestStreak}',
-            Icons.emoji_events,
+            'Best Streak',
+            '${workout.bestStreak}d',
+            Icons.emoji_events_rounded,
+            Colors.amber,
           ),
         ],
       ),
-    ).animate().fadeIn(duration: 500.ms, delay: 400.ms);
+    ).animate().fadeIn(duration: 450.ms, delay: 200.ms);
   }
 
   Widget _buildStatCard(
@@ -45,25 +41,44 @@ class DashboardStatsRow extends StatelessWidget {
     String label,
     String value,
     IconData icon,
+    Color color,
   ) {
     return Expanded(
       child: Card(
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
             children: [
-              Icon(icon, color: theme.colorScheme.primary, size: 24),
-              const SizedBox(height: 8),
-              Text(
-                value,
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: Icon(icon, color: color, size: 20),
               ),
-              Text(
-                label,
-                style: theme.textTheme.labelSmall,
-                textAlign: TextAlign.center,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      value,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      label,
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

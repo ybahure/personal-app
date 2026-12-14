@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -8,6 +9,7 @@ import '../../providers/workout_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/sleep_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_sizes.dart';
 import 'widgets/dashboard_stats_row.dart';
 import 'widgets/steps_distance_card.dart';
 import 'widgets/activity_stats_card.dart';
@@ -15,6 +17,7 @@ import 'widgets/dashboard_fab.dart';
 import 'widgets/log_plank_dialog.dart';
 import 'widgets/log_pushups_dialog.dart';
 import '../workout/workout_session_screen.dart';
+import '../workout/widgets/resume_workout_banner.dart';
 import 'add_activity_log_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -44,30 +47,90 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // Header — only rebuilds when profile name changes
+            // Hero Header — greeting, date, and active streak pill
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Consumer<ProfileProvider>(
-                      builder: (context, profile, _) {
-                        final name = profile.profile?.name ?? 'there';
-                        return Text(
-                              '${_getGreeting()}, $name',
-                              style: theme.textTheme.headlineMedium,
-                            )
-                            .animate()
-                            .fadeIn(duration: 400.ms)
-                            .slideX(begin: -0.1);
+                    Expanded(
+                      child: Consumer<ProfileProvider>(
+                        builder: (context, profile, _) {
+                          final name = profile.profile?.name ?? 'there';
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                DateFormat('EEEE, MMM d').format(DateTime.now()).toUpperCase(),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  letterSpacing: 1.1,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${_getGreeting()}, $name',
+                                style: theme.textTheme.headlineLarge,
+                              ),
+                            ],
+                          )
+                              .animate()
+                              .fadeIn(duration: 400.ms)
+                              .slideX(begin: -0.06);
+                        },
+                      ),
+                    ),
+                    Consumer<WorkoutProvider>(
+                      builder: (context, workout, _) {
+                        final streak = workout.currentStreak;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.14,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusFull,
+                            ),
+                            border: Border.all(
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.35,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.local_fire_department_rounded,
+                                size: 18,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${streak}d',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
                       },
                     ),
-                    const SizedBox(height: 8),
                   ],
                 ),
               ),
             ),
+
+            // Resume unfinished workout banner (if draft exists)
+            const SliverToBoxAdapter(child: ResumeWorkoutBanner()),
 
             // Stats Row (Streak Row)
             const SliverToBoxAdapter(child: DashboardStatsRow()),
@@ -171,6 +234,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         case ActivityType.badminton:
                                           color = AppColors.badminton;
                                           break;
+                                        case ActivityType.hockey:
+                                          color = AppColors.hockey;
+                                          break;
+                                        case ActivityType.tennis:
+                                          color = AppColors.tennis;
+                                          break;
+                                        case ActivityType.basketball:
+                                          color = AppColors.basketball;
+                                          break;
+                                        case ActivityType.cricket:
+                                          color = AppColors.cricket;
+                                          break;
                                       }
                                       return Container(
                                         margin: const EdgeInsets.symmetric(
@@ -212,7 +287,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 100)),
+            const SliverToBoxAdapter(
+              child: SizedBox(height: AppSizes.floatingBarClearance),
+            ),
           ],
         ),
       ),
@@ -297,13 +374,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label = 'Badminton';
                         color = AppColors.badminton;
                         break;
+                      case ActivityType.hockey:
+                        icon = Icons.sports_hockey;
+                        label = 'Hockey';
+                        color = AppColors.hockey;
+                        break;
+                      case ActivityType.tennis:
+                        icon = Icons.sports_tennis;
+                        label = 'Tennis / Racquetball';
+                        color = AppColors.tennis;
+                        break;
+                      case ActivityType.basketball:
+                        icon = Icons.sports_basketball;
+                        label = 'Basketball';
+                        color = AppColors.basketball;
+                        break;
+                      case ActivityType.cricket:
+                        icon = Icons.sports_cricket;
+                        label = 'Cricket';
+                        color = AppColors.cricket;
+                        break;
                     }
                     // Look up activity log for detail subtitle
                     final activityLog = workout.getActivityLogForDate(day, type);
                     String? subtitle;
                     if (activityLog != null) {
                       subtitle = '${activityLog.formattedDuration} — RPE ${activityLog.perceivedEffort} (${activityLog.effortLabel})';
-                    } else if (type == ActivityType.swim || type == ActivityType.football || type == ActivityType.tt || type == ActivityType.badminton) {
+                    } else if (type == ActivityType.swim || type == ActivityType.football || type == ActivityType.tt || type == ActivityType.badminton || type == ActivityType.hockey || type == ActivityType.tennis || type == ActivityType.basketball || type == ActivityType.cricket) {
                       subtitle = 'No details recorded';
                     }
                     return Slidable(

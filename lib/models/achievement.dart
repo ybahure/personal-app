@@ -22,4 +22,18 @@ class Achievement extends HiveObject {
     required this.dateUnlocked,
     this.hasViewed = false,
   });
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'badgeId': badgeId,
+    'dateUnlocked': dateUnlocked.toIso8601String(),
+    'hasViewed': hasViewed,
+  };
+
+  factory Achievement.fromJson(Map<String, dynamic> json) => Achievement(
+    id: json['id'] as String,
+    badgeId: json['badgeId'] as String,
+    dateUnlocked: DateTime.parse(json['dateUnlocked'] as String),
+    hasViewed: json['hasViewed'] as bool? ?? false,
+  );
 }

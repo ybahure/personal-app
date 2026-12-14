@@ -79,4 +79,24 @@ class RunLog extends HiveObject {
       notes: notes ?? this.notes,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'date': date.toIso8601String(),
+    'distanceKm': distanceKm,
+    'durationSeconds': durationSeconds,
+    'elevationGain': elevationGain,
+    'source': source,
+    'notes': notes,
+  };
+
+  factory RunLog.fromJson(Map<String, dynamic> json) => RunLog(
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    distanceKm: (json['distanceKm'] as num).toDouble(),
+    durationSeconds: (json['durationSeconds'] as num).toInt(),
+    elevationGain: (json['elevationGain'] as num?)?.toDouble(),
+    source: json['source'] as String? ?? 'manual',
+    notes: json['notes'] as String?,
+  );
 }
