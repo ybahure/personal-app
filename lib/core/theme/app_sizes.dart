@@ -12,23 +12,16 @@ class AppSizes {
   static const double xxxl = 32.0;
 
   // --- Border Radii ---
-  static const double radiusSm = 8.0;
-  static const double radiusMd = 12.0;
-  static const double radiusLg = 16.0;
-  static const double radiusXl = 20.0;
+  static const double radiusSm = 10.0;
+  static const double radiusMd = 14.0;
+  static const double radiusLg = 20.0;
+  static const double radiusXl = 24.0;
   static const double radiusFull = 100.0;
 
-  // --- Icon Sizes ---
-  static const double iconSm = 18.0;
-  static const double iconMd = 22.0;
-  static const double iconLg = 28.0;
-
-  // --- Avatar ---
-  static const double avatarRadius = 36.0;
-
-  // --- Card ---
+  // --- Layout ---
   static const double cardPadding = 16.0;
-  static const double cardMargin = 16.0;
+  static const double screenPadding = 16.0;
+  static const double floatingBarClearance = 108.0;
 
   // --- Bottom Sheet ---
   static const double sheetPadding = 24.0;

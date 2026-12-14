@@ -188,13 +188,63 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
             ),
         ],
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        child: [
-          _buildMuscleGroupStep(),
-          _buildExerciseSelectionStep(),
-          _buildTrackingStep(),
-        ][_step],
+      body: Column(
+        children: [
+          if (!_isReadOnlySession) _buildStepIndicator(context),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: [
+                _buildMuscleGroupStep(),
+                _buildExerciseSelectionStep(),
+                _buildTrackingStep(),
+              ][_step],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepIndicator(BuildContext context) {
+    final theme = Theme.of(context);
+    const labels = ['Muscles', 'Exercises', 'Track'];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Row(
+        children: List.generate(labels.length, (i) {
+          final active = i <= _step;
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: i < labels.length - 1 ? 6 : 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: active
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    labels[i],
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: i == _step ? FontWeight.w700 : FontWeight.w500,
+                      color: i == _step
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
       ),
     );
   }

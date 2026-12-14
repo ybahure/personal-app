@@ -157,8 +157,8 @@ class FitPrintApp extends StatelessWidget {
         return MaterialApp(
           title: 'FitPrint',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          theme: AppTheme.lightTheme(themeProvider.accentColor),
+          darkTheme: AppTheme.darkTheme(themeProvider.accentColor),
           themeMode: themeProvider.themeMode,
           home: const MainShell(),
           navigatorObservers: [

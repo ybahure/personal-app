@@ -5,6 +5,7 @@ import '../../providers/profile_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/workout_provider.dart';
+import '../../core/theme/app_colors.dart';
 import '../../services/data_export_service.dart';
 import '../../services/cloud_sync_service.dart';
 import '../../services/health_sync_service.dart';
@@ -161,16 +162,74 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
               ),
               const Divider(height: 1),
               Consumer<ThemeProvider>(
-                builder: (_, themeProvider, _) => SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: Icon(
-                    themeProvider.isDarkMode
-                        ? Icons.dark_mode
-                        : Icons.light_mode_outlined,
-                  ),
-                  title: const Text('Dark Mode'),
-                  value: themeProvider.isDarkMode,
-                  onChanged: (_) => themeProvider.toggleTheme(),
+                builder: (_, themeProvider, _) => Column(
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(
+                        themeProvider.isDarkMode
+                            ? Icons.dark_mode
+                            : Icons.light_mode_outlined,
+                      ),
+                      title: const Text('Dark Mode'),
+                      value: themeProvider.isDarkMode,
+                      onChanged: (_) => themeProvider.toggleTheme(),
+                    ),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.palette_outlined),
+                          const SizedBox(width: 16),
+                          const Expanded(child: Text('Accent Color')),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: AppColors.accentPresets.map((preset) {
+                              final selected =
+                                  themeProvider.accentColor.toARGB32() ==
+                                  preset.color.toARGB32();
+                              return GestureDetector(
+                                onTap: () =>
+                                    themeProvider.setAccentColor(preset.color),
+                                child: Tooltip(
+                                  message: preset.name,
+                                  child: Container(
+                                    width: 26,
+                                    height: 26,
+                                    margin: const EdgeInsets.only(left: 8),
+                                    decoration: BoxDecoration(
+                                      color: preset.color,
+                                      shape: BoxShape.circle,
+                                      border: selected
+                                          ? Border.all(
+                                              color: theme.colorScheme.onSurface,
+                                              width: 2.5,
+                                            )
+                                          : null,
+                                    ),
+                                    child: selected
+                                        ? Icon(
+                                            Icons.check,
+                                            size: 14,
+                                            color:
+                                                ThemeData.estimateBrightnessForColor(
+                                                      preset.color,
+                                                    ) ==
+                                                    Brightness.light
+                                                ? Colors.black
+                                                : Colors.white,
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ]),

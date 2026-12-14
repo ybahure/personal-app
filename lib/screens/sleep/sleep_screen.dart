@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_sizes.dart';
 import '../../providers/sleep_provider.dart';
 import '../../models/sleep_log.dart';
 import 'add_sleep_log_screen.dart';
@@ -54,7 +55,12 @@ class _SleepScreenState extends State<SleepScreen> {
           final hasMore = provider.logs.length > _visibleCount;
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              AppSizes.floatingBarClearance,
+            ),
             children: [
               _buildSummaryCards(context, provider),
               const SizedBox(height: 24),

@@ -208,10 +208,16 @@ class StorageService {
   }
 
   // --- Settings ---
-  bool get isDarkMode => settingsBox.get('isDarkMode', defaultValue: false);
+  bool get isDarkMode => settingsBox.get('isDarkMode', defaultValue: true);
 
   Future<void> setDarkMode(bool value) async {
     await settingsBox.put('isDarkMode', value);
+  }
+
+  int? get accentColorValue => settingsBox.get('accentColorValue') as int?;
+
+  Future<void> setAccentColorValue(int value) async {
+    await settingsBox.put('accentColorValue', value);
   }
 
   // --- Workout Routines ---

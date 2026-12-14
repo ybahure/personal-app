@@ -1,306 +1,276 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../providers/workout_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_sizes.dart';
 import '../../../models/day_log.dart';
+import '../../../providers/workout_provider.dart';
 import '../../workout/workout_session_screen.dart';
-import '../run_import_screen.dart';
 import '../add_activity_log_screen.dart';
+import '../run_import_screen.dart';
 import 'log_plank_dialog.dart';
 import 'log_pushups_dialog.dart';
 
-class DashboardFab extends StatefulWidget {
+class DashboardFab extends StatelessWidget {
   const DashboardFab({super.key});
 
   @override
-  State<DashboardFab> createState() => _DashboardFabState();
-}
-
-class _DashboardFabState extends State<DashboardFab>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _fabController;
-  late Animation<double> _fabAnimation;
-  bool _isFabOpen = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _fabController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 250),
-    );
-    _fabAnimation = CurvedAnimation(
-      parent: _fabController,
-      curve: Curves.easeOut,
-    );
-  }
-
-  @override
-  void dispose() {
-    _fabController.dispose();
-    super.dispose();
-  }
-
-  void _toggleFab() {
-    setState(() {
-      _isFabOpen = !_isFabOpen;
-      if (_isFabOpen) {
-        _fabController.forward();
-      } else {
-        _fabController.reverse();
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final workout = context.watch<WorkoutProvider>();
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        // Mini FABs
-        ..._buildMiniFabs(context, workout),
-        const SizedBox(height: 12),
-        // Main FAB
-        FloatingActionButton(
-          heroTag: 'dashboardMainFab',
-          onPressed: _toggleFab,
-          child: AnimatedBuilder(
-            animation: _fabAnimation,
-            builder: (_, child) {
-              return Transform.rotate(
-                angle: _fabAnimation.value * pi * 0.75,
-                child: child,
-              );
-            },
-            child: const Icon(Icons.add_rounded),
-          ),
-        ),
-      ],
+    return FloatingActionButton(
+      heroTag: 'dashboardMainFab',
+      onPressed: () => _showQuickLogSheet(context),
+      child: const Icon(Icons.add_rounded, size: 28),
     );
   }
 
-  List<Widget> _buildMiniFabs(BuildContext context, WorkoutProvider workout) {
-    final items = [
-      _FabItem(
-        icon: Icons.fitness_center,
-        label: 'Gym',
-        color: AppColors.gym,
-        onTap: () {
-          _toggleFab();
-          _showGymOptions(context);
-        },
-      ),
-      _FabItem(
-        icon: Icons.directions_run,
-        label: 'Run',
-        color: AppColors.run,
-        onTap: () {
-          _toggleFab();
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const RunImportScreen()));
-        },
-      ),
-      _FabItem(
-        icon: Icons.sports,
-        label: 'Sports',
-        color: AppColors.football,
-        onTap: () {
-          _toggleFab();
-          _showSportsOptions(context);
-        },
-      ),
-      _FabItem(
-        icon: Icons.self_improvement,
-        label: 'Plank',
-        color: Colors.deepPurple,
-        onTap: () {
-          _toggleFab();
-          showLogPlankDialog(context);
-        },
-      ),
-      _FabItem(
-        icon: Icons.front_hand,
-        label: 'Pushups',
-        color: Colors.orange,
-        onTap: () {
-          _toggleFab();
-          showLogPushupsDialog(context);
-        },
-      ),
-    ];
-
-    return items.asMap().entries.map((entry) {
-      final index = entry.key;
-      final item = entry.value;
-      return AnimatedBuilder(
-        animation: _fabAnimation,
-        builder: (_, child) {
-          final delay = (items.length - 1 - index) * 0.15;
-          final progress =
-              (_fabAnimation.value - delay).clamp(0.0, 1.0) /
-              (1.0 - delay).clamp(0.01, 1.0);
-          return Transform.translate(
-            offset: Offset(0, (1 - progress) * 20),
-            child: Opacity(opacity: progress.clamp(0.0, 1.0), child: child),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Material(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
-                elevation: 2,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  child: Text(
-                    item.label,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+  void _showQuickLogSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: AppSizes.handleWidth,
+                    height: AppSizes.handleHeight,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.35,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              FloatingActionButton.small(
-                heroTag: 'fab_${item.label}',
-                backgroundColor: item.color,
-                foregroundColor: Colors.white,
-                onPressed: item.onTap,
-                child: Icon(item.icon),
-              ),
-            ],
+                Text('Quick Log', style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickActionTile(
+                        icon: Icons.fitness_center_rounded,
+                        label: 'Workout',
+                        subtitle: 'Gym / Routine',
+                        color: AppColors.gym,
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          _showGymOptions(context);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _QuickActionTile(
+                        icon: Icons.directions_run_rounded,
+                        label: 'Run',
+                        subtitle: 'Manual / Strava',
+                        color: AppColors.run,
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const RunImportScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _QuickActionTile(
+                  icon: Icons.sports_rounded,
+                  label: 'Log a Sport',
+                  subtitle: 'Cricket, Football, Badminton, Swim & more',
+                  color: AppColors.football,
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _showSportsOptions(context);
+                  },
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickActionTile(
+                        icon: Icons.self_improvement_rounded,
+                        label: 'Plank',
+                        subtitle: 'Hold time',
+                        color: Colors.deepPurpleAccent,
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          showLogPlankDialog(context);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _QuickActionTile(
+                        icon: Icons.front_hand_rounded,
+                        label: 'Pushups',
+                        subtitle: 'Daily reps',
+                        color: Colors.orange,
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          showLogPushupsDialog(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-    }).toList();
+        );
+      },
+    );
   }
 
   void _showGymOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) {
+        final theme = Theme.of(ctx);
         final workout = ctx.watch<WorkoutProvider>();
         final routines = workout.routines;
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  'Start Workout',
-                  style: Theme.of(ctx).textTheme.headlineSmall,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.gym.withValues(alpha: 0.1),
-                  child: const Icon(Icons.add, color: AppColors.gym),
-                ),
-                title: const Text('Empty Workout'),
-                subtitle: const Text('Start from scratch'),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const WorkoutSessionScreen(),
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 12, 0, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: AppSizes.handleWidth,
+                    height: AppSizes.handleHeight,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.35,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                  );
-                },
-              ),
-              if (routines.isNotEmpty) ...[
-                const Divider(height: 32),
+                  ),
+                ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
-                    'Quick Start Routine',
-                    style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
-                      color: Theme.of(ctx).colorScheme.primary,
-                    ),
+                    'Start Workout',
+                    style: theme.textTheme.headlineMedium,
                   ),
                 ),
-                SizedBox(
-                  height: 120,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: routines.length,
-                    itemBuilder: (context, index) {
-                      final routine = routines[index];
-                      return Container(
-                        width: 140,
-                        margin: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Card(
-                          color: Color(routine.color).withValues(alpha: 0.1),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(
-                              color: Color(
-                                routine.color,
-                              ).withValues(alpha: 0.3),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.gym.withValues(alpha: 0.15),
+                    child: const Icon(Icons.add_rounded, color: AppColors.gym),
+                  ),
+                  title: const Text('Empty Workout'),
+                  subtitle: const Text('Start from scratch'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const WorkoutSessionScreen(),
+                      ),
+                    );
+                  },
+                ),
+                if (routines.isNotEmpty) ...[
+                  const Divider(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      'Quick Start Routine',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 112,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: routines.length,
+                      itemBuilder: (_, index) {
+                        final routine = routines[index];
+                        return Container(
+                          width: 148,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Card(
+                            color: Color(routine.color).withValues(alpha: 0.12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusMd,
+                              ),
+                              side: BorderSide(
+                                color: Color(
+                                  routine.color,
+                                ).withValues(alpha: 0.35),
+                              ),
                             ),
-                          ),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () {
-                              Navigator.of(ctx).pop();
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => WorkoutSessionScreen(
-                                    initialExercises: routine.exerciseIds,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusMd,
+                              ),
+                              onTap: () {
+                                Navigator.of(ctx).pop();
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => WorkoutSessionScreen(
+                                      initialExercises: routine.exerciseIds,
+                                    ),
                                   ),
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      routine.name,
+                                      style: theme.textTheme.titleSmall,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      '${routine.estimatedDuration} min',
+                                      style: theme.textTheme.labelSmall,
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    routine.name,
-                                    style: Theme.of(ctx).textTheme.titleSmall,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    '${routine.estimatedDuration} min',
-                                    style: Theme.of(ctx).textTheme.labelSmall,
-                                  ),
-                                ],
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
+                ],
               ],
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
         );
       },
@@ -308,41 +278,95 @@ class _DashboardFabState extends State<DashboardFab>
   }
 
   void _showSportsOptions(BuildContext context) {
+    final sports = [
+      (Icons.pool, 'Swim', AppColors.swim, ActivityType.swim),
+      (Icons.sports_soccer, 'Football', AppColors.football, ActivityType.football),
+      (Icons.sports_tennis, 'Table Tennis', AppColors.tt, ActivityType.tt),
+      (Icons.sports_tennis, 'Badminton', AppColors.badminton, ActivityType.badminton),
+      (Icons.sports_hockey, 'Hockey', AppColors.hockey, ActivityType.hockey),
+      (Icons.sports_tennis, 'Tennis', AppColors.tennis, ActivityType.tennis),
+      (Icons.sports_basketball, 'Basketball', AppColors.basketball, ActivityType.basketball),
+      (Icons.sports_cricket, 'Cricket', AppColors.cricket, ActivityType.cricket),
+    ];
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) {
         final theme = Theme.of(ctx);
         return SafeArea(
           top: false,
           child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 20, 0, 32),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      'Log a Sport',
-                      style: theme.textTheme.headlineSmall,
+                  Center(
+                    child: Container(
+                      width: AppSizes.handleWidth,
+                      height: AppSizes.handleHeight,
+                      margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.35,
+                        ),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
+                  Text('Log a Sport', style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 16),
-                  _buildSportTile(ctx, Icons.pool, 'Swim', AppColors.swim, ActivityType.swim),
-                  _buildSportTile(ctx, Icons.sports_soccer, 'Football', AppColors.football, ActivityType.football),
-                  _buildSportTile(ctx, Icons.sports_tennis, 'Table Tennis', AppColors.tt, ActivityType.tt),
-                  _buildSportTile(ctx, Icons.sports_tennis, 'Badminton', AppColors.badminton, ActivityType.badminton),
-                  _buildSportTile(ctx, Icons.sports_hockey, 'Hockey', AppColors.hockey, ActivityType.hockey),
-                  _buildSportTile(ctx, Icons.sports_tennis, 'Tennis / Racquetball', AppColors.tennis, ActivityType.tennis),
-                  _buildSportTile(ctx, Icons.sports_basketball, 'Basketball', AppColors.basketball, ActivityType.basketball),
-                  _buildSportTile(ctx, Icons.sports_cricket, 'Cricket', AppColors.cricket, ActivityType.cricket),
-                  const SizedBox(height: 16),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 2.5,
+                    children: sports.map((s) {
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  AddActivityLogScreen(activityType: s.$4),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: s.$3.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusMd,
+                            ),
+                            border: Border.all(
+                              color: s.$3.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(s.$1, color: s.$3, size: 22),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  s.$2,
+                                  style: theme.textTheme.titleSmall,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
                 ],
               ),
             ),
@@ -351,42 +375,64 @@ class _DashboardFabState extends State<DashboardFab>
       },
     );
   }
-
-  Widget _buildSportTile(
-    BuildContext ctx,
-    IconData icon,
-    String label,
-    Color color,
-    ActivityType type,
-  ) {
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.1),
-        child: Icon(icon, color: color),
-      ),
-      title: Text(label),
-      onTap: () {
-        Navigator.of(ctx).pop();
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => AddActivityLogScreen(activityType: type),
-          ),
-        );
-      },
-    );
-  }
 }
 
-class _FabItem {
+class _QuickActionTile extends StatelessWidget {
   final IconData icon;
   final String label;
+  final String subtitle;
   final Color color;
   final VoidCallback onTap;
 
-  _FabItem({
+  const _QuickActionTile({
     required this.icon,
     required this.label,
+    required this.subtitle,
     required this.color,
     required this.onTap,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+          border: Border.all(color: color.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: theme.textTheme.titleSmall),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

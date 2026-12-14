@@ -1,8 +1,33 @@
 import 'package:flutter/material.dart';
 
+class AccentPreset {
+  final String name;
+  final Color color;
+
+  const AccentPreset(this.name, this.color);
+}
+
 class AppColors {
-  // Primary seed color
-  static const Color seed = Color(0xFF2196F3);
+  // Default athletic accent & curated presets
+  static const Color seed = Color(0xFFA3E635); // Electric Lime
+
+  static const List<AccentPreset> accentPresets = [
+    AccentPreset('Electric Lime', Color(0xFFA3E635)),
+    AccentPreset('Volt Cyan', Color(0xFF22D3EE)),
+    AccentPreset('Blaze Orange', Color(0xFFFF6D00)),
+    AccentPreset('Crimson', Color(0xFFF43F5E)),
+    AccentPreset('Cobalt', Color(0xFF3B82F6)),
+  ];
+
+  // Athletic surface hierarchy
+  static const Color darkCanvas = Color(0xFF0B0D10);
+  static const Color darkCard = Color(0xFF13171D);
+  static const Color darkElevated = Color(0xFF1C222B);
+
+  static const Color lightCanvas = Color(0xFFF5F7FA);
+  static const Color lightCard = Color(0xFFFFFFFF);
+  static const Color lightElevated = Color(0xFFE9EEF4);
+  static const Color lightInk = Color(0xFF0F172A);
 
   // Difficulty colors (consistent in both modes)
   static const Color beginner = Color(0xFF4CAF50);
